@@ -9,7 +9,7 @@
 
   --accent-color: hsl(calc(var(--primary-hue) + 60), 80%, 60%);
   --background-dark: hsl(var(--primary-hue), 20%, 8%);
-  --surface-color: hsla(var(--primary-hue), 70%, 40%, 0.4);
+  --surface-color: hsla(var(--primary-hue), 70%, 60%, 0.1);
   --text-primary: hsl(0, 0%, 95%);
   --text-secondary: hsl(0, 0%, 70%);
 
@@ -234,7 +234,7 @@ body {
   align-items: center;
   background: var(--surface-color);
   backdrop-filter: blur(20px);
-  border: 1px solid hsla(var(--primary-hue), 0%, 30%, 0.2);
+  border: 1px solid hsla(var(--primary-hue), 0%, 30%, 0.1);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-md);
   transition: all var(--transition-smooth);
@@ -244,7 +244,7 @@ body {
 
 .volume-control:hover {
   width: 200px;
-  background: hsla(var(--primary-hue), 10%, 50%, 0.1);
+  background: hsla(var(--primary-hue), 70%, 50%, 0.2);
 }
 
 .volume-toggle {
@@ -314,7 +314,7 @@ body {
 .container {
   width: min(90vw, 500px);
   background: var(--surface-color);
-  backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(15px) saturate(1.5);
   border: 1px solid hsla(var(--primary-hue), 50%, 50%, 0.2);
   border-radius: var(--border-radius-lg);
   padding: 3rem 2rem;
@@ -595,8 +595,8 @@ body {
 .social-icons {
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
 }
 
 .social-link {
@@ -648,6 +648,8 @@ body {
 
 .social-icon-wrapper svg {
   transition: all var(--transition-fast);
+  width: 24px;
+  height: 24px;
 }
 
 .social-link:hover .social-icon-wrapper svg {
@@ -663,7 +665,7 @@ body {
   background: var(--surface-color);
   border: 1px solid hsla(var(--primary-hue), 50%, 50%, 0.2);
   border-radius: var(--border-radius);
-  padding: 1.5rem;
+  padding: 1rem;
   box-shadow: var(--shadow-md);
   transition: all var(--transition-smooth);
   min-height: 80px;
@@ -719,8 +721,8 @@ body {
 
 .discord-avatar-main {
   border-radius: 50%;
-  height: 80px;
-  width: 80px;
+  height: 100px;
+  width: 100px;
   object-fit: cover;
   user-select: none;
   -moz-user-select: none;
@@ -767,7 +769,7 @@ body {
 
 .status-text {
   color: var(--text-primary);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
 }
 
 .status-text p {
