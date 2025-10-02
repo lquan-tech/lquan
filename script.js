@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   var typed = new Typed("#typewriter", {
-    strings: ["con bo", "con meo", "con ga"],
+    strings: ["Reverse 1999", "Fellow Moon", "Honor of Kings"],
     typeSpeed: 80,
     backSpeed: 40,
     backDelay: 2000,
