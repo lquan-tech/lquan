@@ -804,8 +804,9 @@ body {
   transform: scale(1.1);
 }
 
-/* Disabled all mobile responsive media queries by commenting them out */
-/*
+/* ============= RESPONSIVE DESIGN ============= */
+
+/* Tablet & Mobile (dưới 768px) */
 @media (max-width: 768px) {
   .container {
     width: 95vw;
@@ -820,7 +821,7 @@ body {
   }
 
   .social-icons {
-    gap: 0.75rem;
+    gap: 1rem;
     flex-wrap: wrap;
   }
 
@@ -833,10 +834,12 @@ body {
     top: 1rem;
     left: 1rem;
     width: 50px;
+    border-radius: 50%;
   }
 
   .volume-control:hover {
     width: 50px;
+    background: var(--surface-color);
   }
 
   .volume-slider-container {
@@ -846,7 +849,7 @@ body {
   .eye-container {
     top: 1rem;
     left: 1rem;
-    right: auto;
+    gap: 0.5rem;
   }
 
   #continue-text {
@@ -864,10 +867,30 @@ body {
 
   .discord-status-card {
     padding: 1rem;
-    margin: 0 -0.5rem;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .discord-avatar-main {
+    width: 80px;
+    height: 80px;
+  }
+
+  .status-circle {
+    width: 18px;
+    height: 18px;
+    bottom: 0;
+    right: 0;
+  }
+
+  .game-avatar img {
+    width: 40px;
+    height: 40px;
   }
 }
 
+/* Mobile nhỏ (dưới 480px) */
 @media (max-width: 480px) {
   .container {
     padding: 1.5rem 1rem;
@@ -878,27 +901,15 @@ body {
   .profile-image-container {
     width: 100px;
     height: 100px;
+    margin-bottom: 1rem;
   }
 
   .profile-name {
     font-size: 1.8rem;
   }
 
-  .social-icon-wrapper {
-    width: 45px;
-    height: 45px;
-  }
-
-  .discord-status-card {
-    padding: 1rem;
-    font-size: 0.9rem;
-    flex-direction: column;
-    gap: 0.5rem;
-    text-align: center;
-  }
-
-  .profile-section {
-    margin-bottom: 1.5rem;
+  .description, .ussr-text {
+    font-size: 1rem;
   }
 
   #typewriter {
@@ -906,11 +917,90 @@ body {
     margin-bottom: 1.5rem;
   }
 
-  .description {
-    font-size: 1rem;
+  .social-icon-wrapper {
+    width: 45px;
+    height: 45px;
+  }
+
+  .social-icon-wrapper svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .discord-status-card {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .status-text {
+    font-size: 0.9rem;
+  }
+
+  #continue-text {
+    font-size: 1.8rem;
+  }
+
+  .intro-subtitle {
+    font-size: 0.9rem;
   }
 }
-*/
+
+/* iPad / Tablet dọc */
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+  .container {
+    width: 80vw;
+    max-width: 600px;
+  }
+
+  .profile-name {
+    font-size: 2.2rem;
+  }
+
+  .social-icon-wrapper {
+    width: 55px;
+    height: 55px;
+  }
+}
+
+/* iPad ngang */
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: landscape) {
+  .container {
+    width: 70vw;
+    max-width: 700px;
+  }
+}
+
+/* Màn hình nhỏ chiều cao (landscape mobile) */
+@media (max-height: 600px) and (orientation: landscape) {
+  .container {
+    max-height: 90vh;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .profile-image-container {
+    width: 70px;
+    height: 70px;
+  }
+
+  .profile-name {
+    font-size: 1.5rem;
+  }
+
+  .social-icons {
+    gap: 0.75rem;
+  }
+
+  .social-icon-wrapper {
+    width: 40px;
+    height: 40px;
+  }
+
+  .discord-status-card {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
 
 @media (max-height: 600px) and (orientation: landscape) {
   .container {

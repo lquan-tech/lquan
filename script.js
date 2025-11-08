@@ -1,3 +1,12 @@
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const isLowPerformance = isMobile || window.innerWidth < 768;
+
+// Tắt particle và eye animation trên mobile
+if (isLowPerformance) {
+  document.querySelectorAll('.particle').forEach(p => p.remove());
+  document.querySelector('.eye-container')?.remove();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const Typed = window.Typed
   if (!Typed) {
