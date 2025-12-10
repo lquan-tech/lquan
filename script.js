@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const isTwitter = /Twitter|TwitterAndroid|TwitterBlackberry|TwitteriPhone|TwitterAndroidFennec/i.test(ua);
     const isInApp = isFacebook || isInstagram || isTwitter;
 
-    if (isInApp && !sessionStorage.getItem('inAppRedirected')) {  
+    if (isInApp && !sessionStorage.getItem('inAppRedirected')) {
       sessionStorage.setItem('inAppRedirected', 'true');
       console.log("Detected in-app browser:", { isFacebook, isInstagram, isTwitter });
 
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.log("Android intent failed, showing warning");
                 showInAppWarning();
               }
-            }, 2000); 
+            }, 2000);
           } else if (isIOS) {
             const chromeUrl = `googlechrome://browse?url=${encodeURIComponent(url)}`;
             console.log("Attempting iOS Chrome URL:", chromeUrl);
@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           console.log("User cancelled, showing warning");
-          showInAppWarning(); 
+          showInAppWarning();
         }
       }
 
@@ -125,17 +125,17 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log("Initial fallback prompt");
         promptForExternalBrowser(currentUrl, false);
       }
-      return true; 
+      return true;
     }
     return false;
   }
 
   if (detectAndRedirectFromInApp()) {
-    return; 
+    return;
   }
 
   var typed = new Typed("#typewriter", {
-    strings: ["Reverse 1999", "Fellow Moon", "Chaos Zero Nightmare, Stella Sora"],
+    strings: ["Reverse 1999", "Fellow Moon", "Chaos Zero Nightmare", "Stella Sora"],
     typeSpeed: 80,
     backSpeed: 40,
     backDelay: 2000,
@@ -147,31 +147,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const dynamicOverlay = document.querySelector(".dynamic-overlay")
 
   function updateDynamicColors() {
-  const baseHue = 185; 
-  const saturation = 85; 
-  const lightness = 60; 
+    const baseHue = 185;
+    const saturation = 85;
+    const lightness = 60;
 
-  document.documentElement.style.setProperty("--primary-color", `hsl(${baseHue}, ${saturation}%, ${lightness}%)`);
-  document.documentElement.style.setProperty("--primary-light", `hsl(${baseHue}, ${saturation}%, 75%)`);
-  document.documentElement.style.setProperty("--primary-dark", `hsl(${baseHue}, ${saturation}%, 40%)`);
+    document.documentElement.style.setProperty("--primary-color", `hsl(${baseHue}, ${saturation}%, ${lightness}%)`);
+    document.documentElement.style.setProperty("--primary-light", `hsl(${baseHue}, ${saturation}%, 75%)`);
+    document.documentElement.style.setProperty("--primary-dark", `hsl(${baseHue}, ${saturation}%, 40%)`);
 
-  document.documentElement.style.setProperty("--accent-color", `hsl(${baseHue}, 100%, 95%)`);
+    document.documentElement.style.setProperty("--accent-color", `hsl(${baseHue}, 100%, 95%)`);
 
-  document.documentElement.style.setProperty("--background-dark", `hsl(${baseHue}, 30%, 8%)`);
-  document.documentElement.style.setProperty("--surface-color", `hsla(${baseHue}, 70%, 60%, 0.2)`);
+    document.documentElement.style.setProperty("--background-dark", `hsl(${baseHue}, 30%, 8%)`);
+    document.documentElement.style.setProperty("--surface-color", `hsla(${baseHue}, 70%, 60%, 0.2)`);
 
-  document.documentElement.style.setProperty("--text-primary", `hsl(0, 0%, 100%)`);
-  document.documentElement.style.setProperty("--text-secondary", `hsl(0, 0%, 85%)`);
+    document.documentElement.style.setProperty("--text-primary", `hsl(0, 0%, 100%)`);
+    document.documentElement.style.setProperty("--text-secondary", `hsl(0, 0%, 85%)`);
 
-  if (dynamicOverlay) {
-    dynamicOverlay.style.background = `linear-gradient(
+    if (dynamicOverlay) {
+      dynamicOverlay.style.background = `linear-gradient(
       135deg,
       hsla(${baseHue}, 70%, 25%, 0.3) 0%,
       hsla(${baseHue}, 60%, 35%, 0.4) 50%,
       hsla(${baseHue}, 80%, 45%, 0.5) 100%
     )`;
+    }
   }
-}
 
 
   updateDynamicColors();
