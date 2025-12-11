@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   var typed = new Typed("#typewriter", {
-    strings: ["Reverse 1999", "Fellow Moon", "Chaos Zero Nightmare", "Stella Sora"],
+    strings: ["Reverse 1999", "Chaos Zero Nightmare", "Stella Sora"],
     typeSpeed: 80,
     backSpeed: 40,
     backDelay: 2000,
