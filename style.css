@@ -1,5 +1,5 @@
 :root {
-  --primary-hue: 190; 
+  --primary-hue: 190;
   --primary-saturation: 75%;
   --primary-lightness: 65%;
 
@@ -70,21 +70,21 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    135deg,
-    hsla(var(--primary-hue), 60%, 20%, 0.3) 0%,
-    hsla(calc(var(--primary-hue) + 30), 50%, 15%, 0.4) 50%,
-    hsla(calc(var(--primary-hue) - 30), 70%, 10%, 0.5) 100%
-  );
+  background: linear-gradient(135deg,
+      hsla(var(--primary-hue), 60%, 20%, 0.3) 0%,
+      hsla(calc(var(--primary-hue) + 30), 50%, 15%, 0.4) 50%,
+      hsla(calc(var(--primary-hue) - 30), 70%, 10%, 0.5) 100%);
   z-index: -2;
   animation: colorShift 8s ease-in-out infinite;
 }
 
 @keyframes colorShift {
+
   0%,
   100% {
     opacity: 0.6;
   }
+
   50% {
     opacity: 0.8;
   }
@@ -106,12 +106,10 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 0%,
-    hsla(var(--primary-hue), 30%, 5%, 0.4) 70%,
-    hsla(var(--primary-hue), 40%, 3%, 0.8) 100%
-  );
+  background: radial-gradient(ellipse at center,
+      transparent 0%,
+      hsla(var(--primary-hue), 30%, 5%, 0.4) 70%,
+      hsla(var(--primary-hue), 40%, 3%, 0.8) 100%);
   z-index: 0;
 }
 
@@ -143,10 +141,12 @@ body {
 }
 
 @keyframes introFloat {
+
   0%,
   100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-10px);
   }
@@ -187,6 +187,7 @@ body {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -334,13 +335,16 @@ body {
 }
 
 @keyframes containerFloat {
+
   0%,
   100% {
     transform: translateY(0px) rotate(0deg);
   }
+
   33% {
     transform: translateY(-5px) rotate(0.5deg);
   }
+
   66% {
     transform: translateY(5px) rotate(-0.5deg);
   }
@@ -371,18 +375,22 @@ body {
   left: 10%;
   animation-delay: 0s;
 }
+
 .particle:nth-child(2) {
   left: 30%;
   animation-delay: 2s;
 }
+
 .particle:nth-child(3) {
   left: 50%;
   animation-delay: 4s;
 }
+
 .particle:nth-child(4) {
   left: 70%;
   animation-delay: 6s;
 }
+
 .particle:nth-child(5) {
   left: 90%;
   animation-delay: 1s;
@@ -393,13 +401,16 @@ body {
     transform: translateY(100vh) scale(0);
     opacity: 0;
   }
+
   10% {
     opacity: 0.6;
     transform: scale(1);
   }
+
   90% {
     opacity: 0.6;
   }
+
   100% {
     transform: translateY(-100px) scale(0);
     opacity: 0;
@@ -457,31 +468,7 @@ body {
   opacity: 0.8;
 }
 
-.view-counter {
-  background: var(--surface-color);
-  backdrop-filter: blur(10px);
-  border: 1px solid hsla(var(--primary-hue), 50%, 50%, 0.2);
-  border-radius: var(--border-radius);
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-  opacity: 0;
-  transform: translateX(-10px);
-  transition: all var(--transition-smooth);
-  display: none;
-  align-items: center;
-  gap: 0.5rem;
-}
 
-.eye-container:hover .view-counter {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.view-icon {
-  font-size: 1rem;
-}
 
 .profile-section {
   margin-bottom: 2rem;
@@ -521,13 +508,14 @@ body {
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   animation: ringRotate 3s linear infinite;
-  
+
 }
 
 @keyframes ringRotate {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -582,10 +570,12 @@ body {
 }
 
 @keyframes cursorBlink {
+
   0%,
   50% {
     opacity: 1;
   }
+
   51%,
   100% {
     opacity: 0;
@@ -700,6 +690,7 @@ body {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -764,7 +755,7 @@ body {
   bottom: 2px;
   right: 2px;
   border: 2px solid var(--surface-color);
-  z-index: 102222222222222222222222222222222222222;
+  z-index: 10000;
 }
 
 .status-text {
@@ -908,7 +899,8 @@ body {
     font-size: 1.8rem;
   }
 
-  .description, .ussr-text {
+  .description,
+  .ussr-text {
     font-size: 1rem;
   }
 
@@ -1076,10 +1068,12 @@ body {
     opacity: 1;
     transform: scale(0) rotate(0deg);
   }
+
   50% {
     opacity: 0.8;
     transform: scale(1) rotate(180deg);
   }
+
   100% {
     opacity: 0;
     transform: scale(0) rotate(360deg);

@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showCursor: false,
   })
 
-  const video = document.getElementById("background-video")
+
   const dynamicOverlay = document.querySelector(".dynamic-overlay")
 
   function updateDynamicColors() {
@@ -175,7 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   updateDynamicColors();
-  setInterval(updateDynamicColors, 10000);
+
 
   const volumeToggle = document.querySelector(".volume-toggle")
   const volumeControl = document.querySelector(".volume-control")
@@ -194,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
   introOverlay.addEventListener("click", (event) => {
     createSparkleEffect(event.clientX, event.clientY)
     introOverlay.classList.add("zoom-out")
-    if (video) video.play().catch(console.error)
+
     setTimeout(() => {
       introOverlay.style.display = "none"
       document.body.classList.remove("overlay-active")
@@ -480,7 +480,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setTimeout(() => fetchPresence(), 1000)
 
+  let lastMouseTime = 0;
   document.addEventListener("mousemove", (e) => {
+    const now = Date.now();
+    if (now - lastMouseTime < 20) return; // Throttle to ~50fps
+    lastMouseTime = now;
+
     const particles = document.querySelectorAll(".particle")
     particles.forEach((particle, index) => {
       const speed = (index + 1) * 0.5
