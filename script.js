@@ -199,7 +199,9 @@ document.addEventListener("DOMContentLoaded", () => {
       introOverlay.style.display = "none"
       document.body.classList.remove("overlay-active")
       const container = document.querySelector(".container")
+      const countdown = document.querySelector(".countdown-container")
       if (container) container.classList.add("show")
+      if (countdown) countdown.classList.add("show")
     }, 800)
     audio.play().then(() => fadeInAudio()).catch((error) => console.error("Audio error:", error))
   })
@@ -479,6 +481,102 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   setTimeout(() => fetchPresence(), 1000)
+
+  // --- Countdown Timer Logic ---
+  function updateCountdown() {
+    const now = new Date();
+    let year = now.getFullYear();
+    let valentine = new Date(year, 1, 14); // Month is 0-indexed: 1 = February
+
+    if (now > valentine) {
+      valentine = new Date(year + 1, 1, 14);
+    }
+
+    const diff = valentine - now;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    const elDays = document.getElementById("days");
+    const elHours = document.getElementById("hours");
+    const elMinutes = document.getElementById("minutes");
+    const elSeconds = document.getElementById("seconds");
+
+    if (elDays) elDays.innerText = days.toString().padStart(2, "0");
+    if (elHours) elHours.innerText = hours.toString().padStart(2, "0");
+    if (elMinutes) elMinutes.innerText = minutes.toString().padStart(2, "0");
+    if (elSeconds) elSeconds.innerText = seconds.toString().padStart(2, "0");
+  }
+
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+
+
+
+
+
+
+  // --- Audio Visualizer Logic ---
+  const canvas = document.getElementById("visualizer");
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  if (canvas && audio) {
+    const ctx = canvas.getContext("2d");
+    let audioSource;
+    let analyser;
+
+    // Initialize on user interaction (audio play)
+    audio.addEventListener("play", () => {
+      if (!audioSource) {
+        audioSource = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        audioSource.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        analyser.fftSize = 256;
+
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function renderFrame() {
+          requestAnimationFrame(renderFrame);
+          analyser.getByteFrequencyData(dataArray);
+
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight; // Adjust to cover bottom area
+
+          const barWidth = (canvas.width / bufferLength) * 2.5;
+          let barHeight;
+          let x = 0;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          for (let i = 0; i < bufferLength; i++) {
+            barHeight = dataArray[i];
+
+            const r = barHeight + (25 * (i / bufferLength));
+            const g = 250 * (i / bufferLength);
+            const b = 50;
+
+            ctx.fillStyle = `rgba(${r},${g},${b},0.5)`;
+
+            // Draw bars at the bottom
+            ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
+            x += barWidth + 1;
+          }
+        }
+        renderFrame();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    });
+  }
+
+  // --- End of New Features ---
 
   let lastMouseTime = 0;
   document.addEventListener("mousemove", (e) => {

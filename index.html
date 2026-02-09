@@ -13,7 +13,17 @@
         rel="stylesheet">
 </head>
 
+
 <body>
+    <div class="countdown-container">
+        <h3>Valentine's Countdown</h3>
+        <div id="countdown" class="countdown-timer">
+            <div><span id="days">00</span><small>Days</small></div>
+            <div><span id="hours">00</span><small>Hours</small></div>
+            <div><span id="minutes">00</span><small>Mins</small></div>
+            <div><span id="seconds">00</span><small>Secs</small></div>
+        </div>
+    </div>
     <div id="background-gif" class="background-gif"></div>
 
     <div id="intro-overlay">
@@ -120,6 +130,10 @@
             </a>
         </div>
 
+
+
+
+
         <div id="discord-status" class="discord-status-card">
             <div class="discord-avatar-container">
             </div>
@@ -129,6 +143,15 @@
             </div>
         </div>
     </div>
+
+
+
+
+
+
+
+    <!-- Audio Visualizer Canvas -->
+    <canvas id="visualizer"></canvas>
 
     <audio id="background-music" loop>
         <source src="background_music.mp3" type="audio/mp3">
