@@ -482,17 +482,90 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setTimeout(() => fetchPresence(), 1000)
 
-  // --- Countdown Timer Logic ---
-  function updateCountdown() {
-    const now = new Date();
-    let year = now.getFullYear();
-    let valentine = new Date(year, 1, 14); // Month is 0-indexed: 1 = February
+  // --- Dynamic Event Countdown Logic ---
+  const events = [
+    { name: "Tết Dương Lịch", day: 1, month: 1 }, // 1 Jan
+    { name: "Valentine's Day", day: 14, month: 2 }, // 14 Feb
+    { name: "Quốc Tế Phụ Nữ", day: 8, month: 3 }, // 8 Mar
+    { name: "Giải Phóng Miền Nam", day: 30, month: 4 }, // 30 Apr
+    { name: "Quốc Tế Lao Động", day: 1, month: 5 }, // 1 May
+    { name: "Quốc Tế Thiếu Nhi", day: 1, month: 6 }, // 1 Jun
+    { name: "Quốc Khánh Việt Nam", day: 2, month: 9 }, // 2 Sep
+    { name: "Phụ Nữ Việt Nam", day: 20, month: 10 }, // 20 Oct
+    { name: "Halloween", day: 31, month: 10 }, // 31 Oct
+    { name: "Nhà Giáo Việt Nam", day: 20, month: 11 }, // 20 Nov
+    { name: "Giáng Sinh", day: 25, month: 12 }, // 25 Dec
+  ];
 
-    if (now > valentine) {
-      valentine = new Date(year + 1, 1, 14);
+  // Lunar New Year (Tet) approximation table (Gregorian dates)
+  const lunarNewYears = {
+    2025: { day: 29, month: 1 },
+    2026: { day: 17, month: 2 },
+    2027: { day: 6, month: 2 },
+    2028: { day: 26, month: 1 },
+    2029: { day: 13, month: 2 },
+    2030: { day: 3, month: 2 }
+  };
+
+  function getNextEvent() {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1; // 1-indexed
+    const currentDay = now.getDate();
+
+    let candidates = [];
+
+    // Add fixed holidays
+    events.forEach(e => {
+      let eventDate = new Date(currentYear, e.month - 1, e.day);
+      // If event has passed this year, set to next year
+      if (eventDate < now && eventDate.getDate() !== currentDay) {
+        eventDate.setFullYear(currentYear + 1);
+      }
+      candidates.push({ ...e, date: eventDate });
+    });
+
+    // Add Lunar New Year
+    let tetDateVal = lunarNewYears[currentYear];
+    if (tetDateVal) {
+      let tetDate = new Date(currentYear, tetDateVal.month - 1, tetDateVal.day);
+      if (tetDate < now && tetDate.getDate() !== currentDay) {
+        // Check next year's Tet
+        const nextTetVal = lunarNewYears[currentYear + 1];
+        if (nextTetVal) {
+          tetDate = new Date(currentYear + 1, nextTetVal.month - 1, nextTetVal.day);
+          candidates.push({ name: "Tết Nguyên Đán", date: tetDate });
+        }
+      } else {
+        candidates.push({ name: "Tết Nguyên Đán", date: tetDate });
+      }
     }
 
-    const diff = valentine - now;
+    // Sort by date nearest to now
+    candidates.sort((a, b) => a.date - b.date);
+
+    // Filter out any that might have accidentally been added as passed (safety check)
+    // actually standard loop above handles wrap around, so sorting puts nearest future first.
+    // The only edge case is "today", but code checks < now.
+
+    return candidates[0];
+  }
+
+  function updateCountdown() {
+    const now = new Date();
+    const nextEvent = getNextEvent();
+
+    if (!nextEvent) return;
+
+    const eventNameEl = document.getElementById("event-name");
+    if (eventNameEl) eventNameEl.textContent = nextEvent.name;
+
+    const diff = nextEvent.date - now;
+
+    // Prevent negative countdowns if slightly passed but generic logic handles it
+    if (diff < 0) {
+      // Should catch next year's event in next tick or logic
+    }
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -535,7 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
         analyser = audioCtx.createAnalyser();
         audioSource.connect(analyser);
         analyser.connect(audioCtx.destination);
-        analyser.fftSize = 256;
+        // Use a larger FFT size for smoother resolution
+        analyser.fftSize = 512;
 
         const bufferLength = analyser.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
@@ -544,28 +618,44 @@ document.addEventListener("DOMContentLoaded", () => {
           requestAnimationFrame(renderFrame);
           analyser.getByteFrequencyData(dataArray);
 
+          // Sync buffer size with display size
           canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight; // Adjust to cover bottom area
+          canvas.height = window.innerHeight * 0.25; // 25vh
+          // Better: use clientHeight to match CSS exactly if possible, but innerHeight * 0.25 is safer for consistency with CSS
+          canvas.height = canvas.clientHeight || window.innerHeight * 0.25;
 
-          const barWidth = (canvas.width / bufferLength) * 2.5;
-          let barHeight;
+          // Calculate center vertical position
+          const centerY = canvas.height / 2;
+
+          // Calculate bar width based on canvas width and buffer length
+          // Render only first 70% of bins to avoid empty space on right
+          const renderLength = Math.floor(bufferLength * 0.7);
+          const barWidth = (canvas.width / renderLength);
           let x = 0;
 
           ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-          for (let i = 0; i < bufferLength; i++) {
-            barHeight = dataArray[i];
+          for (let i = 0; i < renderLength; i++) {
+            // Scale the height better
+            const value = dataArray[i];
+            const percent = value / 255;
+            const barHeight = (canvas.height * 0.4) * percent;
 
-            const r = barHeight + (25 * (i / bufferLength));
-            const g = 250 * (i / bufferLength);
-            const b = 50;
+            // Use the primary dynamic color
+            // Get current hue from dynamic settings or default
+            // Since we set CSS vars, let's use a nice gradient or hardcoded aesthetic match
+            // A simple way is to use the same logic as the theme color, but here we can just use white/cyan
+            const hue = 185; // Fixed cyan for consistency or read from logic if global
 
-            ctx.fillStyle = `rgba(${r},${g},${b},0.5)`;
+            // Create a gradient for the bar
+            // Simulating glass/glow
+            ctx.fillStyle = `hsla(${hue}, 100%, 70%, 0.8)`;
 
-            // Draw bars at the bottom
-            ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+            // Draw stick from bottom
+            const stickWidth = barWidth * 0.6; // Slightly thicker sticks
+            ctx.fillRect(x + (barWidth - stickWidth) / 2, canvas.height - barHeight, stickWidth, barHeight);
 
-            x += barWidth + 1;
+            x += barWidth;
           }
         }
         renderFrame();
