@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   var typed = new Typed("#typewriter", {
-    strings: ["Reverse 1999", "Stella Sora"],
+    strings: ["Reverse 1999", "Honkai Star Rail"],
     typeSpeed: 80,
     backSpeed: 40,
     backDelay: 2000,
@@ -497,6 +497,22 @@ document.addEventListener("DOMContentLoaded", () => {
     { name: "Giáng Sinh", day: 25, month: 12 }, // 25 Dec
   ];
 
+  // Logic test countdown
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('test')) {
+    const now = new Date();
+    // Add a test event 10 seconds from now
+    // Note: Date constructor handles overflow (e.g. seconds > 59)
+    events.unshift({
+      name: "Valentine's Day",
+      day: now.getDate(),
+      month: now.getMonth() + 1,
+      hour: now.getHours(),
+      minute: now.getMinutes(),
+      second: now.getSeconds() + 10
+    });
+  }
+
   // Lunar New Year (Tet) approximation table (Gregorian dates)
   const lunarNewYears = {
     2025: { day: 29, month: 1 },
@@ -517,9 +533,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Add fixed holidays
     events.forEach(e => {
-      let eventDate = new Date(currentYear, e.month - 1, e.day);
+      let eventDate = new Date(currentYear, e.month - 1, e.day, e.hour || 0, e.minute || 0, e.second || 0);
       // If event has passed this year, set to next year
-      if (eventDate < now && eventDate.getDate() !== currentDay) {
+      // Fix: Check if it's strictly in the past AND NOT today
+      if (eventDate < now && eventDate.toDateString() !== now.toDateString()) {
         eventDate.setFullYear(currentYear + 1);
       }
       candidates.push({ ...e, date: eventDate });
@@ -529,7 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let tetDateVal = lunarNewYears[currentYear];
     if (tetDateVal) {
       let tetDate = new Date(currentYear, tetDateVal.month - 1, tetDateVal.day);
-      if (tetDate < now && tetDate.getDate() !== currentDay) {
+      if (tetDate < now && tetDate.toDateString() !== now.toDateString()) {
         // Check next year's Tet
         const nextTetVal = lunarNewYears[currentYear + 1];
         if (nextTetVal) {
@@ -553,19 +570,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateCountdown() {
     const now = new Date();
+    // Use the logic getNextEvent but need to handle the case where "now" is the event time
+    // getNextEvent logic skips "today" if time has passed, but for our test case or exact timing
+    // we want to catch the transition.
+
+    // We can just rely on getNextEvent returning the comprehensive list, but we might need to peek at the raw list if getNextEvent skips.
+    // However, existing getNextEvent logic checks: if (eventDate < now && eventDate.getDate() !== currentDay)
+    // So if it IS today, it returns it.
+
     const nextEvent = getNextEvent();
 
     if (!nextEvent) return;
 
-    const eventNameEl = document.getElementById("event-name");
-    if (eventNameEl) eventNameEl.textContent = nextEvent.name;
-
     const diff = nextEvent.date - now;
+    const eventNameEl = document.getElementById("event-name");
 
-    // Prevent negative countdowns if slightly passed but generic logic handles it
-    if (diff < 0) {
-      // Should catch next year's event in next tick or logic
+    // If diff is <= 0 (and it's the same day or just happened), show complete message
+    // We use a small threshold (e.g. -1 day) to keep showing "Happy Event" for the rest of the day
+    // But since getNextEvent might roll over to next year if we aren't careful, 
+    // let's just say if diff is negative but small, or we can just clamp.
+
+    // Actually, simple logic: if diff <= 0, it means we reached it. 
+    // Since getNextEvent returns the event for *this year* if it is today, even if time passed?
+    // Wait, getNextEvent logic:
+    // if (eventDate < now && eventDate.getDate() !== currentDay) -> next year
+    // So if eventDate < now BUT it is the same day -> it keeps THIS year (negative diff).
+    // Perfect.
+
+    if (diff <= 0) {
+      // Determine greeting prefix
+      const isEnglishEvent = /Valentine|Halloween|Christmas|New Year|Test/i.test(nextEvent.name);
+      const prefix = isEnglishEvent ? "Happy" : "Chúc Mừng";
+
+      if (eventNameEl) eventNameEl.innerHTML = `${prefix} ${nextEvent.name}! <br> <span style="font-size: 0.6em">🎉🎉🎉</span>`;
+
+      const elDays = document.getElementById("days");
+      const elHours = document.getElementById("hours");
+      const elMinutes = document.getElementById("minutes");
+      const elSeconds = document.getElementById("seconds");
+
+      if (elDays) elDays.innerText = "00";
+      if (elHours) elHours.innerText = "00";
+      if (elMinutes) elMinutes.innerText = "00";
+      if (elSeconds) elSeconds.innerText = "00";
+      return;
     }
+
+    if (eventNameEl) eventNameEl.textContent = nextEvent.name;
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
