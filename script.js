@@ -497,12 +497,9 @@ document.addEventListener("DOMContentLoaded", () => {
     { name: "Giáng Sinh", day: 25, month: 12 }, // 25 Dec
   ];
 
-  // Logic test countdown
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('test')) {
     const now = new Date();
-    // Add a test event 10 seconds from now
-    // Note: Date constructor handles overflow (e.g. seconds > 59)
     events.unshift({
       name: "Valentine's Day",
       day: now.getDate(),
@@ -534,8 +531,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // Add fixed holidays
     events.forEach(e => {
       let eventDate = new Date(currentYear, e.month - 1, e.day, e.hour || 0, e.minute || 0, e.second || 0);
-      // If event has passed this year, set to next year
-      // Fix: Check if it's strictly in the past AND NOT today
       if (eventDate < now && eventDate.toDateString() !== now.toDateString()) {
         eventDate.setFullYear(currentYear + 1);
       }
@@ -570,35 +565,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateCountdown() {
     const now = new Date();
-    // Use the logic getNextEvent but need to handle the case where "now" is the event time
-    // getNextEvent logic skips "today" if time has passed, but for our test case or exact timing
-    // we want to catch the transition.
-
-    // We can just rely on getNextEvent returning the comprehensive list, but we might need to peek at the raw list if getNextEvent skips.
-    // However, existing getNextEvent logic checks: if (eventDate < now && eventDate.getDate() !== currentDay)
-    // So if it IS today, it returns it.
 
     const nextEvent = getNextEvent();
 
     if (!nextEvent) return;
-
     const diff = nextEvent.date - now;
     const eventNameEl = document.getElementById("event-name");
 
-    // If diff is <= 0 (and it's the same day or just happened), show complete message
-    // We use a small threshold (e.g. -1 day) to keep showing "Happy Event" for the rest of the day
-    // But since getNextEvent might roll over to next year if we aren't careful, 
-    // let's just say if diff is negative but small, or we can just clamp.
-
-    // Actually, simple logic: if diff <= 0, it means we reached it. 
-    // Since getNextEvent returns the event for *this year* if it is today, even if time passed?
-    // Wait, getNextEvent logic:
-    // if (eventDate < now && eventDate.getDate() !== currentDay) -> next year
-    // So if eventDate < now BUT it is the same day -> it keeps THIS year (negative diff).
-    // Perfect.
-
     if (diff <= 0) {
-      // Determine greeting prefix
       const isEnglishEvent = /Valentine|Halloween|Christmas|New Year|Test/i.test(nextEvent.name);
       const prefix = isEnglishEvent ? "Happy" : "Chúc Mừng";
 
@@ -733,4 +707,16 @@ document.addEventListener("DOMContentLoaded", () => {
       particle.style.transform = `translate(${x}px, ${y}px)`
     })
   })
+  document.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "C" || e.key === "c")) ||
+      (e.ctrlKey && (e.key === "U" || e.key === "u"))
+    ) {
+      e.preventDefault();
+    }
+  });
 })
