@@ -482,140 +482,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setTimeout(() => fetchPresence(), 1000)
 
-  // --- Dynamic Event Countdown Logic ---
-  const events = [
-    { name: "Tết Dương Lịch", day: 1, month: 1 }, // 1 Jan
-    { name: "Valentine's Day", day: 14, month: 2 }, // 14 Feb
-    { name: "Quốc Tế Phụ Nữ", day: 8, month: 3 }, // 8 Mar
-    { name: "Giải Phóng Miền Nam", day: 30, month: 4 }, // 30 Apr
-    { name: "Quốc Tế Lao Động", day: 1, month: 5 }, // 1 May
-    { name: "Quốc Tế Thiếu Nhi", day: 1, month: 6 }, // 1 Jun
-    { name: "Quốc Khánh Việt Nam", day: 2, month: 9 }, // 2 Sep
-    { name: "Phụ Nữ Việt Nam", day: 20, month: 10 }, // 20 Oct
-    { name: "Halloween", day: 31, month: 10 }, // 31 Oct
-    { name: "Nhà Giáo Việt Nam", day: 20, month: 11 }, // 20 Nov
-    { name: "Giáng Sinh", day: 25, month: 12 }, // 25 Dec
-  ];
-
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('test')) {
-    const now = new Date();
-    events.unshift({
-      name: "Valentine's Day",
-      day: now.getDate(),
-      month: now.getMonth() + 1,
-      hour: now.getHours(),
-      minute: now.getMinutes(),
-      second: now.getSeconds() + 10
-    });
-  }
-
-  // Lunar New Year (Tet) approximation table (Gregorian dates)
-  const lunarNewYears = {
-    2025: { day: 29, month: 1 },
-    2026: { day: 17, month: 2 },
-    2027: { day: 6, month: 2 },
-    2028: { day: 26, month: 1 },
-    2029: { day: 13, month: 2 },
-    2030: { day: 3, month: 2 }
-  };
-
-  function getNextEvent() {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth() + 1; // 1-indexed
-    const currentDay = now.getDate();
-
-    let candidates = [];
-
-    // Add fixed holidays
-    events.forEach(e => {
-      let eventDate = new Date(currentYear, e.month - 1, e.day, e.hour || 0, e.minute || 0, e.second || 0);
-      if (eventDate < now && eventDate.toDateString() !== now.toDateString()) {
-        eventDate.setFullYear(currentYear + 1);
-      }
-      candidates.push({ ...e, date: eventDate });
-    });
-
-    // Add Lunar New Year
-    let tetDateVal = lunarNewYears[currentYear];
-    if (tetDateVal) {
-      let tetDate = new Date(currentYear, tetDateVal.month - 1, tetDateVal.day);
-      if (tetDate < now && tetDate.toDateString() !== now.toDateString()) {
-        // Check next year's Tet
-        const nextTetVal = lunarNewYears[currentYear + 1];
-        if (nextTetVal) {
-          tetDate = new Date(currentYear + 1, nextTetVal.month - 1, nextTetVal.day);
-          candidates.push({ name: "Tết Nguyên Đán", date: tetDate });
-        }
-      } else {
-        candidates.push({ name: "Tết Nguyên Đán", date: tetDate });
-      }
-    }
-
-    // Sort by date nearest to now
-    candidates.sort((a, b) => a.date - b.date);
-
-    // Filter out any that might have accidentally been added as passed (safety check)
-    // actually standard loop above handles wrap around, so sorting puts nearest future first.
-    // The only edge case is "today", but code checks < now.
-
-    return candidates[0];
-  }
-
-  function updateCountdown() {
-    const now = new Date();
-
-    const nextEvent = getNextEvent();
-
-    if (!nextEvent) return;
-    const diff = nextEvent.date - now;
-    const eventNameEl = document.getElementById("event-name");
-
-    if (diff <= 0) {
-      const isEnglishEvent = /Valentine|Halloween|Christmas|New Year|Test/i.test(nextEvent.name);
-      const prefix = isEnglishEvent ? "Happy" : "Chúc Mừng";
-
-      if (eventNameEl) eventNameEl.innerHTML = `${prefix} ${nextEvent.name}! <br> <span style="font-size: 0.6em">🎉🎉🎉</span>`;
-
-      const elDays = document.getElementById("days");
-      const elHours = document.getElementById("hours");
-      const elMinutes = document.getElementById("minutes");
-      const elSeconds = document.getElementById("seconds");
-
-      if (elDays) elDays.innerText = "00";
-      if (elHours) elHours.innerText = "00";
-      if (elMinutes) elMinutes.innerText = "00";
-      if (elSeconds) elSeconds.innerText = "00";
-      return;
-    }
-
-    if (eventNameEl) eventNameEl.textContent = nextEvent.name;
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-    const elDays = document.getElementById("days");
-    const elHours = document.getElementById("hours");
-    const elMinutes = document.getElementById("minutes");
-    const elSeconds = document.getElementById("seconds");
-
-    if (elDays) elDays.innerText = days.toString().padStart(2, "0");
-    if (elHours) elHours.innerText = hours.toString().padStart(2, "0");
-    if (elMinutes) elMinutes.innerText = minutes.toString().padStart(2, "0");
-    if (elSeconds) elSeconds.innerText = seconds.toString().padStart(2, "0");
-  }
-
-  setInterval(updateCountdown, 1000);
-  updateCountdown();
-
-
-
-
-
-
 
   // --- Audio Visualizer Logic ---
   const canvas = document.getElementById("visualizer");
@@ -707,16 +573,43 @@ document.addEventListener("DOMContentLoaded", () => {
       particle.style.transform = `translate(${x}px, ${y}px)`
     })
   })
+  // --- Anti-Inspect / Obfuscation Logic ---
+  // 1. Disable Right Click
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
   });
+
+  // 2. Disable Keyboard Shortcuts
   document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "F12" ||
-      (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "C" || e.key === "c")) ||
-      (e.ctrlKey && (e.key === "U" || e.key === "u"))
-    ) {
+    if (e.key === "F12") {
+      e.preventDefault();
+    }
+    if (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "C" || e.key === "c")) {
+      e.preventDefault();
+    }
+    if (e.ctrlKey && (e.key === "U" || e.key === "u")) {
+      e.preventDefault();
+    }
+    // Mac OS Shortcuts
+    if (e.metaKey && e.altKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "U" || e.key === "u")) {
+      e.preventDefault();
+    }
+    if (e.metaKey && e.shiftKey && (e.key === "C" || e.key === "c")) {
       e.preventDefault();
     }
   });
+
+  // 3. Debugger Trap (Infinite Debugger Loop)
+  setInterval(() => {
+    (function () {
+      return false;
+    }["constructor"]("debugger")["call"]());
+  }, 1000);
+
+  // 4. Console Clearing & Warning
+  setInterval(() => {
+    console.clear();
+    console.log("%cStop right there!", "color: red; font-size: 40px; font-weight: bold; text-shadow: 2px 2px 0 #000;");
+    console.log("%cThis is a secured website. Developer tools are disabled.", "color: white; font-size: 16px;");
+  }, 1000);
 })
