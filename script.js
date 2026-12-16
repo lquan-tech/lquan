@@ -87,13 +87,13 @@ shortcut.onclick = () => {
 
 const kafka = document.querySelector(".kafka");
 const greeting = kafka.querySelector("span");
-let waveTimer;
+let greetingTimer;
 kafka.onclick = () => {
-  clearTimeout(waveTimer);
-  kafka.classList.add("waving");
+  clearTimeout(greetingTimer);
+  kafka.classList.add("greeting");
   greeting.textContent = "Hi~";
-  waveTimer = setTimeout(() => {
-    kafka.classList.remove("waving");
+  greetingTimer = setTimeout(() => {
+    kafka.classList.remove("greeting");
     greeting.textContent = "";
   }, 1600);
 };

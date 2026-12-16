@@ -247,25 +247,26 @@ h2 img { width: 28px; }
 .about p:not(.learning) { margin: 12px 0; text-wrap: pretty; }
 .learning { color: #9ce9cb; gap: 9px; font-size: 22px; }
 .learning img { width: 24px; }
-/* Kafka sprite: 16 frames per row, idle above and greeting below. */
+/* Kafka sprite: 24 frames per row, idle above and greeting below. */
 .kafka {
   position: relative;
-  width: 160px;
-  aspect-ratio: 80/72;
-  background: url("assets/kafka.png") 0 0 / 1600% 200% no-repeat;
+  width: clamp(160px, 14vw, 176px);
+  aspect-ratio: 1;
+  margin-block: -10px;
+  background: url("assets/kafka.webp") 0 0 / 2400% 200% no-repeat;
   image-rendering: pixelated;
-  animation: idle 3.2s steps(16, jump-none) infinite;
+  animation: idle 3.2s steps(24, jump-none) infinite;
 }
-.kafka.waving {
+.kafka.greeting {
   background-position-y: 100%;
-  animation: wave 1.6s steps(16, jump-none) infinite;
+  animation: greet 1.6s steps(24, jump-none) infinite;
 }
 @keyframes idle { to { background-position: 100% 0; } }
-@keyframes wave { to { background-position: 100% 100%; } }
+@keyframes greet { to { background-position: 100% 100%; } }
 .kafka span {
   position: absolute;
-  top: 13%;
-  left: 86%;
+  top: 10%;
+  left: 12%;
   transform: translateX(-50%);
   font: 22px/1 var(--pixel);
   color: #ffaccb;
@@ -277,7 +278,7 @@ h2 img { width: 28px; }
   animation: float 2.4s steps(4) infinite;
 }
 .kafka:hover span:empty { width: 25px; height: 25px; }
-@keyframes float { 50% { top: 8%; } }
+@keyframes float { 50% { top: 6%; } }
 .interests {
   padding: 0;
   display: grid;
@@ -561,7 +562,7 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .tabs a { font-size: 21px; gap: 6px; }
   .tabs a img { width: 22px; }
   .about { gap: 12px; }
-  .kafka { width: 120px; }
+  .kafka { width: 144px; }
   .interests li { padding-inline: 12px; }
   .taskbar { padding-inline: 10px; gap: 9px; }
   #task { min-width: auto; }
@@ -591,7 +592,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .tabs a img { width: 24px; }
   section { padding: 19px 2px 15px; min-height: 0; }
   .about { display: block; }
-  .kafka { display: block; margin: 12px auto 0; }
+  .about p:not(.learning) { margin-block: 9px; line-height: 1.5; }
+  .kafka { display: block; margin: 6px auto -8px; width: clamp(120px, 15svh, 144px); }
   h2 { gap: 7px; font-size: clamp(24px, 6.8vw, 30px); }
   h2 img { width: 22px; }
   .learning { font-size: 20px; gap: 6px; }
@@ -640,5 +642,5 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wallpaper { background-image: url("assets/twilight.png"); }
-  .kafka, .kafka.waving, .kafka span:empty { animation: none; }
+  .kafka, .kafka.greeting, .kafka span:empty { animation: none; }
 }
