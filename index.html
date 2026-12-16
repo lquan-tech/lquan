@@ -21,13 +21,13 @@
         <img src="assets/wallpaper-engine.svg" alt="" width="60" height="60">
         Wallpaper Engine
       </button>
-      <button id="shortcut" hidden aria-label="Mở lại hồ sơ lquan">
+      <button id="shortcut" aria-label="Mở lquan.exe" aria-controls="profile">
         <img src="assets/screen.png" alt="" width="60" height="60">
         lquan.exe
       </button>
     </div>
 
-    <article class="window" aria-label="Hồ sơ của lquan">
+    <article id="profile" class="window" aria-label="Hồ sơ của lquan">
       <header class="titlebar">
         <img src="assets/screen.png" alt="" width="30" height="30">
         <span>lquan.exe</span>
@@ -137,8 +137,20 @@
           <button class="close-window" aria-label="Đóng thư viện" title="Đóng"></button>
         </div>
       </header>
+      <div class="device-switch" role="group" aria-label="Loại thiết bị">
+        <label>
+          <input type="radio" name="device" value="mobile">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5 1h10v1h1v16h-1v1H5v-1H4V2h1zm1 3v11h8V4zm3 12v1h2v-1z"/></svg>
+          Di động
+        </label>
+        <label>
+          <input type="radio" name="device" value="pc">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h18v13h-8v2h4v1H5v-1h4v-2H1zm2 2v9h14V4z"/></svg>
+          PC
+        </label>
+      </div>
       <div class="wallpaper-grid"></div>
-      <p>Chọn hình nền để xem thử trên desktop.</p>
+      <p>Mỗi mục lưu hình nền riêng trên trình duyệt này.</p>
     </div>
     <div class="preview-bar" hidden>
       <button class="back" aria-label="Quay lại thư viện" title="Quay lại thư viện">

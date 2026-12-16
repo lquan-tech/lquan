@@ -380,15 +380,43 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
 }
 #gallery::backdrop { background: #0b0925a8; }
 #gallery-title { color: inherit; font: 28px var(--pixel); }
+.device-switch {
+  display: flex;
+  gap: 10px;
+  padding: 20px 24px 0;
+}
+.device-switch label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 43px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px #595687, inset 0 -5px #242344;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.device-switch input { position: absolute; opacity: 0; }
+.device-switch svg { width: 21px; fill: currentColor; shape-rendering: crispEdges; }
+.device-switch label:hover { background: #3e3a72; }
+.device-switch label:has(:checked) {
+  color: var(--ink);
+  background: var(--lavender);
+  box-shadow: inset 0 3px #ece3ff, inset 0 -4px #8670ce;
+}
+.device-switch label:has(:focus-visible) { outline: 3px solid #ffdb87; outline-offset: 3px; }
 .picker p { text-align: center; color: var(--lavender); font-size: 20px; padding: 0 12px 21px; }
 .wallpaper-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  padding: 24px;
+  padding: 18px 24px 22px;
 }
 .wallpaper-grid button {
   position: relative;
+  min-width: 0;
   background: var(--panel);
   border: 2px solid #595687;
   border-radius: 4px;
@@ -397,6 +425,23 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
 .wallpaper-grid button:hover { border-color: var(--lavender); }
 .wallpaper-grid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; image-rendering: auto; }
 .wallpaper-grid span { display: block; padding: 8px 10px; }
+.wallpaper-grid[data-device="mobile"] {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+}
+.wallpaper-grid[data-device="mobile"] img {
+  aspect-ratio: 9/16;
+  object-position: var(--focus) center;
+}
+.wallpaper-grid[data-device="mobile"] span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 19px;
+  padding: 3px;
+  height: 50px;
+  text-wrap: balance;
+}
 .wallpaper-grid [aria-pressed="true"] { border-color: #9ce9cb; color: #9ce9cb; }
 .wallpaper-grid [aria-pressed="true"]::after {
   content: "";
@@ -427,6 +472,26 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   width: min(570px, 96vw);
 }
 #gallery.previewing::backdrop { background: transparent; }
+/* Preview the other screen format without stretching it to this viewport. */
+.wallpaper[data-frame="mobile"], .wallpaper[data-frame="pc"] {
+  inset: 12px 0 calc(var(--bar) + 124px);
+  margin: auto;
+  height: auto;
+  box-shadow: 0 0 0 3px #9187ce, 0 0 0 7px var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: var(--focus) center;
+}
+.wallpaper[data-frame="mobile"] {
+  aspect-ratio: 9/16;
+  width: min(88vw, (100dvh - var(--bar) - 150px) * 9 / 16);
+}
+.wallpaper[data-frame="pc"] {
+  aspect-ratio: 16/9;
+  width: min(92vw, (100dvh - var(--bar) - 150px) * 16 / 9);
+}
+.wallpaper[data-frame="pc"]:not(.has-video) { background-size: 100% 100%; }
 .preview-bar {
   display: flex;
   align-items: center;
@@ -453,6 +518,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
 @media (max-width: 660px) {
   .player .open-gallery { display: none; }
   #gallery { font-size: 20px; }
+  .device-switch { padding: 14px 15px 0; }
+  .wallpaper-grid[data-device="mobile"] { grid-template-columns: repeat(3, 1fr); }
   .wallpaper-grid { grid-template-columns: repeat(2, 1fr); padding: 15px; gap: 10px; }
   .wallpaper-grid span { padding: 7px; }
   .preview-bar { flex-wrap: wrap; justify-content: center; gap: 7px; }

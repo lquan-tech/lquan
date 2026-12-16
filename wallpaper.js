@@ -1,6 +1,6 @@
 (() => {
   const backgrounds = [
-    { id: "twilight", name: "Phố hoàng hôn", poster: "assets/twilight.png" },
+    { id: "twilight", name: "Phố hoàng hôn", poster: "assets/twilight.png", focus: "83%" },
     { id: "kiana", name: "Kiana", focus: "67%" },
     { id: "aha", name: "Góc vẽ · Aha", focus: "43%" },
     { id: "camp", name: "Lửa trại", focus: "60%" },
@@ -15,21 +15,34 @@
   const grid = gallery.querySelector(".wallpaper-grid");
   const picker = gallery.querySelector(".picker");
   const preview = gallery.querySelector(".preview-bar");
+  const apply = preview.querySelector(".apply");
+  const devices = picker.querySelectorAll('input[name="device"]');
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = matchMedia("(max-width: 760px), (max-height: 500px) and (pointer: coarse)");
   const poster = item => item.poster || `assets/wallpapers/${item.id}.webp`;
-  let selected = backgrounds[0];
-  let current;
+  const screenType = () => mobile.matches ? "mobile" : "pc";
+  const selected = { mobile: backgrounds[0], pc: backgrounds[0] };
+  let category = screenType();
+  let candidate;
 
   try {
-    const saved = localStorage.getItem(storageKey);
-    selected = backgrounds.find(item => item.id === saved) || selected;
+    const legacy = localStorage.getItem(storageKey);
+    for (const type of Object.keys(selected)) {
+      const saved = localStorage.getItem(`${storageKey}.${type}`) || legacy;
+      selected[type] = backgrounds.find(item => item.id === saved) || backgrounds[0];
+    }
   } catch {
     // A blocked storage API only limits the choice to this visit.
   }
 
-  function display(item) {
-    current = item;
+  function display() {
+    const type = candidate ? category : screenType();
+    const item = candidate || selected[type];
+    const framed = type !== screenType();
+    wallpaper.dataset.frame = framed ? type : "";
+    if (candidate) {
+      apply.textContent = framed ? (type === "pc" ? "Lưu cho PC" : "Lưu cho di động") : "Áp dụng";
+    }
     const isVideo = item.id !== "twilight";
     wallpaper.classList.toggle("has-video", isVideo);
     wallpaper.style.setProperty("--poster", `url("${poster(item)}")`);
@@ -38,42 +51,60 @@
     // Only the current wallpaper gets a video source. Its poster stays behind
     // the player for reduced motion, slow networks or blocked autoplay.
     if (!isVideo || reduceMotion.matches) {
-      video.removeAttribute("src");
-      video.load();
+      if (video.hasAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
       video.hidden = true;
       return;
     }
-    const compact = mobile.matches || navigator.connection?.saveData;
+    const compact = type === "mobile" || navigator.connection?.saveData;
     const suffix = compact && item.id !== "ocean" ? "-mobile" : "";
+    const src = `assets/wallpapers/${item.id}${suffix}.mp4`;
+    if (video.getAttribute("src") === src && !video.paused) return;
     video.hidden = false;
     video.muted = true;
-    video.src = `assets/wallpapers/${item.id}${suffix}.mp4`;
+    video.src = src;
     video.play().catch(() => {
-      if (current === item && video.paused) video.hidden = true;
+      if (video.getAttribute("src") === src && video.paused) video.hidden = true;
     });
   }
 
+  function selectCategory(type) {
+    category = type;
+    grid.dataset.device = type;
+    for (const input of devices) input.checked = input.value === type;
+    for (const button of grid.children) {
+      button.setAttribute("aria-pressed", button.value === selected[type].id);
+    }
+  }
+  for (const input of devices) input.onchange = () => selectCategory(input.value);
+
   function showPicker() {
+    const focusItem = candidate;
+    candidate = null;
     picker.hidden = false;
     preview.hidden = true;
     gallery.classList.remove("previewing");
     gallery.setAttribute("aria-labelledby", "gallery-title");
-    for (const button of grid.children) {
-      button.setAttribute("aria-pressed", button.value === selected.id);
+    if (!gallery.open) {
+      selectCategory(screenType());
+      gallery.showModal();
     }
-    if (!gallery.open) gallery.showModal();
-    grid.querySelector(`[value="${current.id}"]`).focus();
-    if (current !== selected) display(selected);
+    const focused = focusItem || selected[category];
+    grid.querySelector(`[value="${focused.id}"]`).focus();
+    if (focusItem) display();
   }
 
   function previewItem(item) {
+    candidate = item;
     picker.hidden = true;
     preview.hidden = false;
     preview.querySelector("span").textContent = item.name;
     gallery.classList.add("previewing");
     gallery.setAttribute("aria-labelledby", "preview-name");
-    if (item !== current) display(item);
-    preview.querySelector(".apply").focus();
+    display();
+    apply.focus();
   }
 
   for (const item of backgrounds) {
@@ -83,6 +114,7 @@
     thumbnail.loading = "lazy";
     thumbnail.alt = "";
     thumbnail.src = poster(item);
+    thumbnail.style.setProperty("--focus", item.focus || "50%");
     label.textContent = item.name;
     button.value = item.id;
     button.append(thumbnail, label);
@@ -110,21 +142,26 @@
   picker.querySelector(".close-window").onclick = () => gallery.close();
   preview.querySelector(".back").onclick = showPicker;
   preview.querySelector(".cancel").onclick = () => gallery.close();
-  preview.querySelector(".apply").onclick = () => {
-    selected = current;
+  apply.onclick = () => {
+    selected[category] = candidate;
     try {
-      localStorage.setItem(storageKey, selected.id);
+      localStorage.setItem(`${storageKey}.${category}`, candidate.id);
     } catch {
       // Keep the active wallpaper even if the browser disallows storage.
     }
     gallery.close();
   };
   gallery.onclose = () => {
-    if (current !== selected) display(selected);
+    candidate = null;
+    display();
   };
   gallery.onclick = event => {
     if (event.target === gallery && !picker.hidden) gallery.close();
   };
-  reduceMotion.addEventListener("change", () => display(current));
-  display(selected);
+  mobile.addEventListener("change", () => {
+    if (!candidate) selectCategory(screenType());
+    display();
+  });
+  reduceMotion.addEventListener("change", display);
+  display();
 })();

@@ -7,7 +7,7 @@ const tabs = [...document.querySelectorAll(".tabs a")];
 
 function setVisible(visible) {
   profile.hidden = !visible;
-  shortcut.hidden = visible;
+  shortcut.setAttribute("aria-expanded", visible);
   task.setAttribute("aria-pressed", visible);
   if (visible) task.hidden = false;
   else task.focus();
@@ -79,7 +79,11 @@ document.querySelector("#close").onclick = () => {
   shortcut.focus();
 };
 task.onclick = () => setVisible(profile.hidden);
-shortcut.onclick = () => setVisible(true);
+shortcut.onclick = () => {
+  setVisible(true);
+  document.querySelector('.tabs [aria-selected="true"]').focus({ preventScroll: true });
+  profile.scrollIntoView({ block: "nearest" });
+};
 
 const pet = document.querySelector(".pet");
 let petTimer;
