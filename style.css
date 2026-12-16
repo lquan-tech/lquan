@@ -53,6 +53,17 @@ img { display: block; image-rendering: pixelated; }
   background: url("assets/twilight.gif") center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
+.wallpaper.has-video {
+  background: var(--ink) var(--poster) var(--focus) center / cover no-repeat;
+  image-rendering: auto;
+}
+.wallpaper video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus) center;
+}
 main {
   display: grid;
   align-items: center;
@@ -100,7 +111,7 @@ main {
   border-radius: 3px;
 }
 .controls button:hover, .start:hover { filter: brightness(1.1); }
-.controls button::before, #close::after {
+.controls button::before, .close-window::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -118,9 +129,9 @@ main {
   border-top-width: 4px;
 }
 .expanded #maximize::before { height: 6px; width: 8px; box-shadow: 3px -3px; }
-#close { background: #ff99b6; box-shadow: inset 2px 2px #ffdae1, inset -2px -2px #d46d96; }
-#close::before, #close::after { width: 16px; transform: rotate(45deg); }
-#close::after { transform: rotate(-45deg); }
+.controls .close-window { background: #ff99b6; box-shadow: inset 2px 2px #ffdae1, inset -2px -2px #d46d96; }
+.close-window::before, .close-window::after { width: 16px; transform: rotate(45deg); }
+.close-window::after { transform: rotate(-45deg); }
 .expanded main { padding: 0 0 var(--bar); align-items: stretch; }
 .expanded .window { width: 100%; border-radius: 0; }
 .expanded .content { max-width: 1050px; margin: auto; }
@@ -330,10 +341,116 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
   border: 3px solid #998ad6;
   box-shadow: 0 0 0 3px var(--ink);
 }
-#start-menu a { gap: 13px; padding: 10px 30px 10px 14px; }
-#start-menu a:hover { background: #4d4880; }
+#start-menu a, [popover] .open-gallery {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+  height: auto;
+  gap: 13px;
+  padding: 10px 30px 10px 14px;
+}
+#start-menu a:hover, #desktop-menu button:hover { background: #4d4880; }
+#start-menu .open-gallery { border-top: 2px solid #514872; margin-top: 5px; }
 #sound { left: auto; right: 60px; padding: 16px; }
 #volume { display: block; cursor: pointer; accent-color: var(--lavender); margin-top: 12px; }
+
+/* Wallpaper library */
+#desktop-menu { inset: auto; font: 24px/1 var(--pixel); }
+#desktop-menu img { width: 26px; }
+#gallery {
+  width: min(748px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  color: var(--light);
+  background: var(--surface);
+  box-shadow: 0 6px #0c0c25aa, inset 0 0 0 3px #9187ce;
+  font: 23px/1.1 var(--pixel);
+}
+#gallery::backdrop { background: #0b0925a8; }
+#gallery-title { color: inherit; font: 28px var(--pixel); }
+.picker p { text-align: center; color: var(--lavender); font-size: 20px; padding: 0 12px 21px; }
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding: 24px;
+}
+.wallpaper-grid button {
+  position: relative;
+  background: var(--panel);
+  border: 2px solid #595687;
+  border-radius: 4px;
+  text-align: left;
+}
+.wallpaper-grid button:hover { border-color: var(--lavender); }
+.wallpaper-grid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; image-rendering: auto; }
+.wallpaper-grid span { display: block; padding: 8px 10px; }
+.wallpaper-grid [aria-pressed="true"] { border-color: #9ce9cb; color: #9ce9cb; }
+.wallpaper-grid [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  background: #9ce9cb;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.wallpaper-grid [aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  right: 15px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+body:has(#gallery[open]) { overflow: hidden; }
+body:has(#gallery[open].previewing) main { visibility: hidden; }
+#gallery.previewing {
+  margin: auto auto calc(var(--bar) + 14px);
+  width: min(570px, 96vw);
+}
+#gallery.previewing::backdrop { background: transparent; }
+.preview-bar {
+  display: flex;
+  align-items: center;
+  padding: 13px;
+  gap: 10px;
+}
+.preview-bar span { flex: 1; text-align: center; }
+.preview-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 3px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px #595687;
+}
+.preview-bar button:hover { filter: brightness(1.18); }
+.preview-bar .apply {
+  color: var(--ink);
+  background: var(--lavender);
+  box-shadow: inset 2px 2px #eee1ff, inset -2px -3px #8672cd;
+}
+@media (max-width: 660px) {
+  .player .open-gallery { display: none; }
+  #gallery { font-size: 20px; }
+  .wallpaper-grid { grid-template-columns: repeat(2, 1fr); padding: 15px; gap: 10px; }
+  .wallpaper-grid span { padding: 7px; }
+  .preview-bar { flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .preview-bar span { order: -1; flex-basis: 100%; }
+  .preview-bar button { padding: 7px 10px; min-height: 40px; }
+}
 
 @media (max-aspect-ratio: 5/4) {
   .wallpaper { background-size: cover; background-position: 83% center; }
