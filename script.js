@@ -85,15 +85,16 @@ shortcut.onclick = () => {
   profile.scrollIntoView({ block: "nearest" });
 };
 
-const pet = document.querySelector(".pet");
-let petTimer;
-pet.onclick = () => {
-  clearTimeout(petTimer);
-  pet.classList.add("happy");
-  pet.querySelector("span").textContent = "Meow~";
-  petTimer = setTimeout(() => {
-    pet.classList.remove("happy");
-    pet.querySelector("span").textContent = "";
+const kafka = document.querySelector(".kafka");
+const greeting = kafka.querySelector("span");
+let waveTimer;
+kafka.onclick = () => {
+  clearTimeout(waveTimer);
+  kafka.classList.add("waving");
+  greeting.textContent = "Hi~";
+  waveTimer = setTimeout(() => {
+    kafka.classList.remove("waving");
+    greeting.textContent = "";
   }, 1600);
 };
 
