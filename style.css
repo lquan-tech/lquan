@@ -50,7 +50,7 @@ img { display: block; image-rendering: pixelated; }
   position: fixed;
   inset: 0 0 var(--bar);
   z-index: -1;
-  background: url("assets/twilight.png") center / 100% 100% no-repeat;
+  background: url("assets/twilight.gif") center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 main {
@@ -426,5 +426,6 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
   time { padding-left: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wallpaper { background-image: url("assets/twilight.png"); }
   .pet span:empty { animation: none; }
 }
