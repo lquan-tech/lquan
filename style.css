@@ -136,17 +136,26 @@ main {
 .expanded .window { width: 100%; border-radius: 0; }
 .expanded .content { max-width: 1050px; margin: auto; }
 .expanded .cover { max-height: 34vh; }
-#shortcut {
+.desktop-apps {
   position: absolute;
-  top: 36px;
-  left: 32px;
-  padding: 12px;
-  color: white;
-  text-shadow: 2px 2px var(--ink);
-  font: 25px var(--pixel);
+  top: 28px;
+  left: clamp(4px, 10vw - 96px, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
 }
-#shortcut img { margin: 0 auto 4px; }
-#shortcut:hover { background: #a493ff38; }
+.desktop-apps button {
+  pointer-events: auto;
+  width: 100px;
+  padding: 8px 3px;
+  color: white;
+  text-shadow: 1px 1px var(--ink), -1px -1px var(--ink), 0 2px 3px #080822;
+  font: 22px/.95 var(--pixel);
+}
+.desktop-apps img { margin: 0 auto 7px; filter: drop-shadow(0 3px #10102977); }
+.desktop-apps button:hover { background: #a493ff38; box-shadow: inset 0 0 0 1px #c3b2ff88; }
+.expanded main:has(.window:not([hidden])) .desktop-apps { display: none; }
 
 /* Profile */
 .cover {
@@ -351,7 +360,6 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
   padding: 10px 30px 10px 14px;
 }
 #start-menu a:hover, #desktop-menu button:hover { background: #4d4880; }
-#start-menu .open-gallery { border-top: 2px solid #514872; margin-top: 5px; }
 #sound { left: auto; right: 60px; padding: 16px; }
 #volume { display: block; cursor: pointer; accent-color: var(--lavender); margin-top: 12px; }
 
@@ -487,10 +495,6 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
 }
 @media (max-width: 600px) {
   body { font-size: 15px; }
-  body:not(.expanded) main {
-    align-items: start;
-    padding-top: max(16px, (100svh - 752px) / 2);
-  }
   .window { border-width: 3px; }
   .titlebar { height: 43px; font-size: 26px; padding-left: 10px; }
   .titlebar img { width: 25px; height: auto; }
@@ -541,6 +545,22 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .taskbar { padding-inline: 6px; gap: 5px; }
   .start, #task { padding-inline: 6px; }
   time { padding-left: 6px; }
+}
+@media (max-width: 979px) {
+  .desktop-apps {
+    top: 9px;
+    left: 12px;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .desktop-apps button {
+    width: 90px;
+    padding-block: 4px;
+    font-size: 19px;
+  }
+  .desktop-apps img { width: 42px; height: auto; margin-bottom: 4px; }
+  body:not(.expanded) main { padding-top: 104px; }
+  #gallery-title { font-size: 23px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wallpaper { background-image: url("assets/twilight.png"); }

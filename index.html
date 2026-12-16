@@ -16,10 +16,16 @@
     <video muted autoplay loop playsinline preload="none" disablepictureinpicture></video>
   </div>
   <main>
-    <button id="shortcut" hidden aria-label="Mở lại hồ sơ lquan">
-      <img src="assets/screen.png" alt="" width="64" height="64">
-      lquan.exe
-    </button>
+    <div class="desktop-apps">
+      <button class="open-gallery" aria-haspopup="dialog" title="Đổi hình nền">
+        <img src="assets/wallpaper-engine.svg" alt="" width="60" height="60">
+        Wallpaper Engine
+      </button>
+      <button id="shortcut" hidden aria-label="Mở lại hồ sơ lquan">
+        <img src="assets/screen.png" alt="" width="60" height="60">
+        lquan.exe
+      </button>
+    </div>
 
     <article class="window" aria-label="Hồ sơ của lquan">
       <header class="titlebar">
@@ -125,8 +131,8 @@
   <dialog id="gallery" aria-labelledby="gallery-title">
     <div class="picker">
       <header class="titlebar">
-        <img src="assets/picture.png" alt="" width="30" height="30">
-        <h2 id="gallery-title">Đổi hình nền</h2>
+        <img src="assets/wallpaper-engine.svg" alt="" width="30" height="30">
+        <h2 id="gallery-title">Wallpaper Engine</h2>
         <div class="controls">
           <button class="close-window" aria-label="Đóng thư viện" title="Đóng"></button>
         </div>
@@ -153,9 +159,6 @@
       <a href="#so-thich"><img src="assets/game.png" alt="">Sở thích</a>
       <a href="#du-an"><img src="assets/folder.png" alt="">Dự án</a>
       <a href="#ket-noi"><img src="assets/mail.png" alt="">Kết nối</a>
-      <button class="open-gallery" aria-haspopup="dialog">
-        <img src="assets/picture.png" alt="">Đổi hình nền
-      </button>
     </nav>
     <button id="task" aria-pressed="true" aria-label="Ẩn hoặc hiện lquan.exe">
       <img src="assets/screen.png" alt="">lquan.exe
