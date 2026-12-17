@@ -363,7 +363,61 @@ function renderPresence(data) {
   presence.setAttribute("aria-label", presence.title);
 }
 
-// Prefer the last working route when the browser or network blocks one of them.
+function validPresence(data) {
+  return data?.discord_user?.id === discordId && Object.hasOwn(statusLabels, data.discord_status);
+}
+
+// Lanyard pushes the initial state and subsequent changes over one subscription.
+let stopPresence;
+let liveRevision = 0;
+function connectPresence() {
+  if (document.hidden || stopPresence) return;
+  let socket;
+  try {
+    socket = new WebSocket("wss://api.lanyard.rest/socket");
+  } catch {
+    return refreshPresence();
+  }
+
+  let heartbeat;
+  const timeout = setTimeout(fallback, 5000);
+  function disconnect() {
+    clearTimeout(timeout);
+    clearInterval(heartbeat);
+    socket.onmessage = socket.onclose = null;
+    socket.close();
+    stopPresence = null;
+  }
+  function fallback() {
+    disconnect();
+    refreshPresence();
+  }
+  stopPresence = disconnect;
+  socket.onclose = fallback;
+  socket.onmessage = event => {
+    let packet;
+    try {
+      packet = JSON.parse(event.data);
+    } catch {
+      return fallback();
+    }
+    const { op, t, d } = packet;
+    if (op === 1) {
+      if (!(d?.heartbeat_interval > 0)) return fallback();
+      socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discordId } }));
+      heartbeat = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) socket.send('{"op":3}');
+      }, d.heartbeat_interval);
+    } else if (op === 0 && (t === "INIT_STATE" || t === "PRESENCE_UPDATE")) {
+      if (!validPresence(d)) return fallback();
+      clearTimeout(timeout);
+      liveRevision++;
+      renderPresence(d);
+    }
+  };
+}
+
+// HTTP fallback for networks that block WebSockets.
 const presenceRoutes = ["/api/presence", `https://api.lanyard.rest/v1/users/${discordId}`];
 async function loadPresence(url) {
   const response = await fetch(url, {
@@ -373,12 +427,13 @@ async function loadPresence(url) {
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { success, data } = await response.json();
-  if (!success || !Object.hasOwn(statusLabels, data?.discord_status)) throw new Error("Invalid presence");
+  if (!success || !validPresence(data)) throw new Error("Invalid presence");
   return data;
 }
 
 async function refreshPresence() {
   if (document.hidden || discordRetry.disabled) return;
+  const revision = liveRevision;
   discordRetry.disabled = true;
   discordRetry.textContent = "Đang thử…";
   let data = null;
@@ -392,7 +447,8 @@ async function refreshPresence() {
         console.warn("Không tải được trạng thái Discord:", url, error.message);
       }
     }
-    renderPresence(data);
+    // A slow HTTP response must never overwrite a newer gateway update.
+    if (revision === liveRevision && !document.hidden) renderPresence(data);
   } finally {
     discordRetry.disabled = false;
     discordRetry.textContent = "Thử lại";
@@ -401,7 +457,12 @@ async function refreshPresence() {
 discordRetry.onclick = refreshPresence;
 if (location.hash === "#discord") showPage("");
 showPage(location.hash);
-refreshPresence();
-document.addEventListener("visibilitychange", refreshPresence);
-window.addEventListener("online", refreshPresence);
-setInterval(refreshPresence, 30000);
+connectPresence();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopPresence?.();
+  else connectPresence();
+});
+window.addEventListener("pagehide", () => stopPresence?.());
+window.addEventListener("pageshow", connectPresence);
+window.addEventListener("online", connectPresence);
+setInterval(connectPresence, 30000);
