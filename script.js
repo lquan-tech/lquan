@@ -17,6 +17,7 @@ function setDiscordVisible(visible) {
   if (visible) {
     discordTask.hidden = false;
     discord.focus({ preventScroll: true });
+    if (document.body.dataset.status === "unknown") refreshPresence();
   } else if (location.hash === "#discord") {
     const current = tabs.find(tab => tab.getAttribute("aria-selected") === "true");
     history.replaceState(null, "", current.hash);
@@ -215,6 +216,7 @@ const discordId = presence.pathname.split("/").pop();
 const discordAvatar = document.querySelector("#discord-avatar");
 const discordGame = document.querySelector("#discord-game");
 const discordSong = document.querySelector("#discord-song");
+const discordRetry = document.querySelector("#discord-retry");
 const statusLabels = { online: "Trực tuyến", idle: "Vắng mặt", dnd: "Không làm phiền", offline: "Ngoại tuyến" };
 discordAvatar.onerror = () => {
   if (discordAvatar.src.startsWith("https://cdn.discordapp.com/")) discordAvatar.src = "assets/discord.svg";
@@ -260,25 +262,44 @@ function renderPresence(data) {
   presence.setAttribute("aria-label", presence.title);
 }
 
-let refreshing = false;
+// Prefer the last working route when the browser or network blocks one of them.
+const presenceRoutes = ["/api/presence", `https://api.lanyard.rest/v1/users/${discordId}`];
+async function loadPresence(url) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    credentials: "omit",
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { success, data } = await response.json();
+  if (!success || !Object.hasOwn(statusLabels, data?.discord_status)) throw new Error("Invalid presence");
+  return data;
+}
+
 async function refreshPresence() {
-  if (document.hidden || refreshing) return;
-  refreshing = true;
+  if (document.hidden || discordRetry.disabled) return;
+  discordRetry.disabled = true;
+  discordRetry.textContent = "Đang thử…";
+  let data = null;
   try {
-    const response = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(6000)
-    });
-    if (!response.ok) throw new Error();
-    const { success, data } = await response.json();
-    if (!success || !Object.hasOwn(statusLabels, data?.discord_status)) throw new Error();
+    for (const url of presenceRoutes) {
+      try {
+        data = await loadPresence(url);
+        if (url !== presenceRoutes[0]) presenceRoutes.reverse();
+        break;
+      } catch (error) {
+        console.warn("Không tải được trạng thái Discord:", url, error.message);
+      }
+    }
     renderPresence(data);
-  } catch {
-    renderPresence(null);
+    discordRetry.hidden = Boolean(data);
   } finally {
-    refreshing = false;
+    discordRetry.disabled = false;
+    discordRetry.textContent = "Thử lại";
   }
 }
+discordRetry.onclick = refreshPresence;
 refreshPresence();
 document.addEventListener("visibilitychange", refreshPresence);
+window.addEventListener("online", refreshPresence);
 setInterval(refreshPresence, 30000);

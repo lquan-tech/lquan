@@ -406,6 +406,16 @@ h2 img { width: 28px; }
   box-shadow: 0 0 0 3px var(--ink);
 }
 #discord-device { color: var(--lavender); font: 19px/1.2 var(--pixel); }
+#discord-device:empty { display: none; }
+#discord-retry {
+  padding: 5px 10px;
+  border: 2px solid #534f86;
+  color: var(--light);
+  background: var(--panel);
+  font: 20px/1 var(--pixel);
+}
+#discord-retry:hover { background: #3e3a72; }
+#discord-retry:disabled { color: var(--lavender); cursor: wait; }
 .discord-body > p { margin-top: 15px; font-size: 15px; }
 .discord-body > p img { width: 24px; }
 

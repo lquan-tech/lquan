@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/presence",
+      "destination": "https://api.lanyard.rest/v1/users/809322893942849587"
+    }
+  ]
+}
