@@ -586,7 +586,7 @@ h2 img { width: 28px; }
   box-shadow: inset 2px 2px #eee1ff, inset -2px -3px #8672cd;
 }
 .taskbar img { width: 26px; }
-.start img { width: 29px; }
+.start img { width: 32px; height: auto; }
 #task, #discord-task { background: #262448; min-width: 160px; justify-content: start; }
 #task[aria-pressed="true"], #discord-task[aria-pressed="true"] {
   box-shadow: inset 0 -3px var(--lavender);
@@ -874,7 +874,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   #discord-custom { font-size: 14px; }
   .start, #task { padding: 0 9px; font-size: 21px; }
   .taskbar button { gap: 6px; height: 35px; }
-  .taskbar img, .start img { width: 23px; }
+  .taskbar img { width: 23px; }
+  .start img { width: 24px; }
   .player button { padding: 0 6px; }
   #music span { display: none; }
   time { font-size: 22px; padding: 0 0 0 9px; }
