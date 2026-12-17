@@ -99,6 +99,27 @@ main {
   font: 29px/1 var(--display);
   letter-spacing: .4px;
   user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+.titlebar:active { cursor: grabbing; }
+.titlebar img, .desktop-apps img { pointer-events: none; }
+.expanded #profile .titlebar { cursor: default; touch-action: auto; }
+#profile { position: relative; z-index: 0; }
+#profile.in-front { z-index: 2; }
+body:not(.expanded) #profile.moved, #discord.moved, #gallery.moved:not(.previewing) {
+  position: fixed;
+  inset: var(--top) auto auto var(--left);
+  margin: 0;
+  max-height: calc(100dvh - var(--bar) - 8px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body:not(.expanded) #profile.moved { max-width: calc(100% - 24px); }
+.moved .titlebar, #discord .titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 .controls { margin-left: auto; gap: 6px; }
 .controls button {
@@ -137,17 +158,32 @@ main {
 .expanded .content { max-width: 1050px; margin: auto; }
 .expanded .cover { max-height: 34vh; }
 .desktop-apps {
-  position: absolute;
-  top: 28px;
-  left: clamp(4px, 10vw - 96px, 36px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  position: fixed;
+  inset: 0 0 var(--bar);
+  padding: 28px 0 0 clamp(4px, 10vw - 96px, 36px);
   pointer-events: none;
 }
-.desktop-apps button {
-  pointer-events: auto;
+.desktop-apps:has(.dragging) { z-index: 3; }
+.desktop-apps button, .desktop-apps:has(.dragging)::before {
+  position: absolute;
   width: 100px;
+  height: 124px;
+}
+.desktop-apps:has(.dragging)::before {
+  content: "";
+  left: var(--slot-x);
+  top: var(--slot-y);
+  outline: 2px dashed var(--lavender);
+  outline-offset: -2px;
+  background: #a493ff28;
+}
+.desktop-apps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  touch-action: none;
+  pointer-events: auto;
   padding: 8px 3px;
   color: white;
   text-shadow: 1px 1px var(--ink), -1px -1px var(--ink), 0 2px 3px #080822;
@@ -155,6 +191,13 @@ main {
 }
 .desktop-apps img { margin: 0 auto 7px; filter: drop-shadow(0 3px #10102977); }
 .desktop-apps button:hover { background: #a493ff38; box-shadow: inset 0 0 0 1px #c3b2ff88; }
+.desktop-apps .dragging {
+  cursor: grabbing;
+  background: #a493ff38;
+  z-index: 1;
+  translate: none;
+}
+.desktop-apps .swap-target { background: #a493ff60; outline: 2px solid var(--lavender); }
 .expanded main:has(#profile:not([hidden])) .desktop-apps { display: none; }
 
 /* Profile */
@@ -358,14 +401,6 @@ h2 img { width: 28px; }
   overscroll-behavior: contain;
   box-shadow: 0 8px #0b0b24aa, 0 20px 55px #090822aa, inset 0 0 0 3px #9187ce;
 }
-#discord .titlebar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  cursor: grab;
-  touch-action: none;
-}
-#discord .titlebar:active { cursor: grabbing; }
 #discord-title { font: 26px/1 var(--pixel); color: inherit; }
 .discord-body { padding: 22px; }
 .discord-body a {
@@ -388,7 +423,7 @@ h2 img { width: 28px; }
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 15px;
+  gap: 6px 15px;
   padding: 16px 18px;
   background: #242347;
   border: 2px solid #534f86;
@@ -396,6 +431,7 @@ h2 img { width: 28px; }
   border-radius: 5px;
 }
 .discord-face {
+  grid-row: span 2;
   position: relative;
   width: 80px;
   aspect-ratio: 1;
@@ -420,6 +456,34 @@ h2 img { width: 28px; }
 .discord-user strong { font: 29px/1.1 var(--pixel); color: #fff3e8; }
 #discord-handle { color: var(--lavender); margin-left: 5px; font-size: 14px; }
 #discord-custom { font-size: 15px; }
+.discord-badges {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  justify-items: center;
+  background: var(--ink);
+  padding: 3px;
+  border-radius: 6px;
+}
+.discord-badges button { width: 100%; min-width: 0; border-radius: 4px; }
+.discord-badges img { margin: auto; width: min(100%, 25px); aspect-ratio: 1; image-rendering: auto; }
+.discord-badges button:is(:hover, :focus) { background: #494377; translate: none; }
+.discord-badges button:hover::after,
+.discord-badges:not(:has(button:hover)) button:focus::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: auto 0 calc(100% + 4px);
+  margin: auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid #9187ce;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--light);
+  font: 13px/1.4 Vietnam, sans-serif;
+  pointer-events: none;
+}
 #discord-error {
   grid-column: 1 / -1;
   display: flex;
@@ -521,7 +585,7 @@ h2 img { width: 28px; }
 /* Desktop taskbar */
 .taskbar {
   position: fixed;
-  z-index: 2;
+  z-index: 4;
   inset: auto 0 0;
   height: var(--bar);
   padding: 0 18px;
@@ -563,7 +627,7 @@ time { padding: 0 4px 0 21px; border-left: 2px solid #514872; font-size: 27px; }
   border: 3px solid #998ad6;
   box-shadow: 0 0 0 3px var(--ink);
 }
-#start-menu a, [popover] .open-gallery {
+#start-menu a, #desktop-menu button {
   display: flex;
   align-items: center;
   justify-content: start;
@@ -818,7 +882,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   #discord-title { font-size: clamp(20px, 6.2vw, 25px); }
   .discord-body { padding: 15px; }
   .discord-card { gap: 10px; padding: 12px; }
-  .discord-face { width: 56px; }
+  .discord-face { width: 56px; grid-row: auto; }
+  .discord-badges { grid-column: 1 / -1; }
   .rpc { margin-inline: 0; gap: 14px; }
   .rpc-art { width: 56px; }
   #discord-handle { display: block; margin: 0; }
@@ -839,20 +904,22 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .start, #task { padding-inline: 6px; }
   time { padding-left: 6px; }
 }
+@media (max-width: 400px) {
+  .discord-badges { grid-template-columns: repeat(6, 1fr); }
+  .discord-badges button { height: 30px; }
+}
 @media (max-width: 460px) {
   .taskbar:has(#discord-task:not([hidden])) #task span { display: none; }
   .taskbar:has(#discord-task:not([hidden])) #task img { display: block; }
   #discord-task { padding-inline: 6px; }
 }
 @media (max-width: 979px) {
-  .desktop-apps {
-    top: 9px;
-    left: 12px;
-    flex-direction: row;
-    gap: 8px;
+  .desktop-apps { padding: 9px 0 0 12px; }
+  .desktop-apps button, .desktop-apps:has(.dragging)::before {
+    width: 90px;
+    height: 90px;
   }
   .desktop-apps button {
-    width: 90px;
     padding-block: 4px;
     font-size: 19px;
   }

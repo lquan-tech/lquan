@@ -7,14 +7,13 @@ const tabs = [...document.querySelectorAll(".tabs a")];
 const discord = document.querySelector("#discord");
 const discordShortcut = document.querySelector("#discord-shortcut");
 const discordTask = document.querySelector("#discord-task");
-const discordBar = discord.querySelector(".titlebar");
-const taskbar = document.querySelector(".taskbar");
 
 function setDiscordVisible(visible) {
   discord.hidden = !visible;
   discordShortcut.setAttribute("aria-expanded", visible);
   discordTask.setAttribute("aria-pressed", visible);
   if (visible) {
+    profile.classList.remove("in-front");
     discordTask.hidden = false;
     discord.focus({ preventScroll: true });
     if (document.body.dataset.status) refreshPresence();
@@ -28,13 +27,16 @@ function setDiscordVisible(visible) {
 function closeDiscord() {
   setDiscordVisible(false);
   discordTask.hidden = true;
-  discord.style.removeProperty("inset");
+  discord.classList.remove("moved");
   const target = document.body.classList.contains("expanded") && !profile.hidden ? task : discordShortcut;
   target.focus({ preventScroll: true });
 }
 
 discordShortcut.onclick = () => selectPage("#discord");
-discordTask.onclick = () => discord.hidden ? selectPage("#discord") : setDiscordVisible(false);
+discordTask.onclick = () => {
+  if (discord.hidden || profile.classList.contains("in-front")) selectPage("#discord");
+  else setDiscordVisible(false);
+};
 document.querySelector("#discord-minimize").onclick = () => {
   setDiscordVisible(false);
   discordTask.focus();
@@ -44,38 +46,20 @@ discord.onkeydown = event => {
   if (event.key === "Escape") closeDiscord();
 };
 
-// Keep a dragged window above the taskbar, even when the activity list grows.
-function placeDiscord(left, top) {
-  const maxLeft = document.documentElement.clientWidth - discord.offsetWidth;
-  const maxTop = taskbar.getBoundingClientRect().top - discord.offsetHeight;
-  const x = Math.max(0, Math.min(left, maxLeft));
-  const y = Math.max(0, Math.min(top, maxTop));
-  discord.style.inset = `${y}px auto auto ${x}px`;
+for (const event of ["pointerdown", "focusin"]) {
+  discord.addEventListener(event, () => profile.classList.remove("in-front"));
+  profile.addEventListener(event, bringProfileForward);
 }
-let dragOffset;
-discordBar.onpointerdown = event => {
-  if (event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
-  const rect = discord.getBoundingClientRect();
-  dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  discordBar.setPointerCapture(event.pointerId);
-};
-discordBar.onpointermove = event => {
-  if (!discordBar.hasPointerCapture(event.pointerId) || !dragOffset) return;
-  placeDiscord(event.clientX - dragOffset.x, event.clientY - dragOffset.y);
-};
-discordBar.onlostpointercapture = () => { dragOffset = null; };
-function fitDiscord() {
-  if (!discord.hidden && discord.style.inset) placeDiscord(discord.offsetLeft, discord.offsetTop);
-}
-new ResizeObserver(fitDiscord).observe(discord);
-window.addEventListener("resize", fitDiscord);
 
 function setVisible(visible) {
   profile.hidden = !visible;
   shortcut.setAttribute("aria-expanded", visible);
   task.setAttribute("aria-pressed", visible);
   if (visible) task.hidden = false;
-  else task.focus();
+  else {
+    profile.classList.remove("in-front");
+    task.focus();
+  }
 }
 
 function setExpanded(expanded) {
@@ -86,7 +70,7 @@ function setExpanded(expanded) {
 
 function showPage(hash, focus = false) {
   if (hash === "#discord") return setDiscordVisible(true);
-  if (!discord.hidden) setDiscordVisible(false);
+  bringProfileForward();
   const active = tabs.find(tab => tab.hash === hash) || tabs[0];
   for (const tab of tabs) {
     const selected = tab === active;
@@ -138,6 +122,7 @@ document.querySelector("#minimize").onclick = () => setVisible(false);
 maximize.onclick = () => setExpanded(!document.body.classList.contains("expanded"));
 document.querySelector("#close").onclick = () => {
   setExpanded(false);
+  profile.classList.remove("moved");
   history.replaceState(null, "", location.pathname + location.search);
   showPage("");
   setVisible(false);
@@ -145,12 +130,12 @@ document.querySelector("#close").onclick = () => {
   shortcut.focus();
 };
 function bringProfileForward() {
-  if (!discord.hidden) setDiscordVisible(false);
+  if (discord.hidden) return;
+  if (matchMedia("(max-width: 760px)").matches) setDiscordVisible(false);
+  else profile.classList.add("in-front");
 }
-profile.addEventListener("pointerdown", bringProfileForward);
-profile.addEventListener("focusin", bringProfileForward);
 task.onclick = () => {
-  if (discord.hidden) return setVisible(profile.hidden);
+  if (discord.hidden || profile.classList.contains("in-front")) return setVisible(profile.hidden);
   bringProfileForward();
   setVisible(true);
 };
@@ -209,6 +194,39 @@ function tick() {
   setTimeout(tick, 60000 - Date.now() % 60000);
 }
 tick();
+
+// Lanyard's public flags don't include the complete badge collection or tiers.
+const badges = document.querySelector(".discord-badges");
+for (const [file, name] of [
+  ["nitro-gold.png", "Discord Nitro · Vàng"],
+  ["streaming-star.svg", "Phát trực tiếp · Star"],
+  ["quests.png", "750 nhiệm vụ đã hoàn thành"],
+  ["bravery.svg", "HypeSquad Bravery"],
+  ["boost.svg", "Tăng cấp máy chủ"],
+  ["five-years.svg", "5 năm trên Discord"],
+  ["legacy-name.png", "Tên người dùng cũ"],
+  ["last-meadow.png", "Last Meadow Online"],
+  ["orbs.png", "Discord Orbs"],
+  ["gifting-legend.png", "Tặng quà · Legend"],
+  ["game-time.svg", "Thời gian chơi · Eternal"],
+  ["game-variety.svg", "Đa dạng trò chơi · Universalist"]
+]) {
+  const button = document.createElement("button");
+  button.setAttribute("aria-label", name);
+  const image = new Image();
+  image.alt = "";
+  image.loading = "lazy";
+  image.src = `assets/discord-badges/${file}`;
+  button.append(image);
+  button.onclick = () => button.focus({ preventScroll: true });
+  badges.append(button);
+}
+badges.onkeydown = event => {
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    discord.focus({ preventScroll: true });
+  }
+};
 
 const presence = document.querySelector("#presence");
 const discordId = presence.pathname.split("/").pop();

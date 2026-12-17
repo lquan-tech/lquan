@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/cat.png">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="desktop.js" defer></script>
   <script src="message.js" defer></script>
   <script src="wallpaper.js" defer></script>
 </head>
@@ -18,7 +19,7 @@
   </div>
   <main>
     <div class="desktop-apps">
-      <button class="open-gallery" aria-haspopup="dialog" title="Đổi hình nền">
+      <button id="gallery-shortcut" class="open-gallery" aria-haspopup="dialog" title="Đổi hình nền">
         <img src="assets/wallpaper-engine.svg" alt="" width="60" height="60">
         Wallpaper Engine
       </button>
@@ -146,6 +147,7 @@
             <span id="discord-handle"></span>
             <p id="discord-custom"></p>
           </div>
+          <div class="discord-badges" role="group" aria-label="Huy hiệu Discord"></div>
           <div id="discord-error" hidden>
             <span role="status">Chưa lấy được trạng thái</span>
             <button id="discord-retry">Thử lại</button>
@@ -197,6 +199,9 @@
   <div id="desktop-menu" popover>
     <button class="open-gallery" aria-haspopup="dialog">
       <img src="assets/picture.png" alt="">Đổi hình nền
+    </button>
+    <button id="reset-shortcuts">
+      <img src="assets/screen.png" alt="">Đặt lại lối tắt
     </button>
   </div>
 
