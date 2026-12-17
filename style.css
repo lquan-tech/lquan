@@ -457,6 +457,60 @@ h2 img { width: 28px; }
 .rpc-name { color: #fff3e8; font-size: 16px; }
 .rpc-clock { color: #9ce9cb; }
 
+/* Discord message composer */
+#discord-message { margin-top: 18px; }
+.message-box {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  border: 2px solid #534f86;
+  border-radius: 7px;
+  background: var(--ink);
+}
+.message-box:focus-within { border-color: var(--lavender); }
+.message-box textarea {
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  max-height: 7.5em;
+  resize: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  font: 16px/1.5 Vietnam, sans-serif;
+  color: var(--light);
+}
+.message-box textarea::placeholder { color: #aaa5cf; }
+#discord-message button {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-radius: 4px;
+}
+.message-box button { width: 36px; color: var(--lavender); }
+.message-box button:disabled { opacity: .4; cursor: default; }
+#discord-message button:enabled:hover, #emoji-toggle[aria-expanded="true"] { background: #3e3a72; }
+.message-box svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.copy-icon, .copy-only .send-icon { display: none; }
+.copy-only .copy-icon { display: block; }
+#emoji-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--panel);
+  padding: 5px;
+  font-size: 20px;
+}
+#message-status { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--lavender); }
+#discord-message + a { margin-top: 12px; }
+
 /* Desktop taskbar */
 .taskbar {
   position: fixed;

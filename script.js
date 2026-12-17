@@ -327,6 +327,7 @@ function renderPresence(data) {
   if (user) {
     document.querySelector("#discord-name").textContent = user.global_name || user.username;
     document.querySelector("#discord-handle").textContent = `@${user.username}`;
+    document.querySelector("#discord-message textarea").placeholder = `Tin nhắn @${user.username}`;
     const avatar = user.avatar
       ? `https://cdn.discordapp.com/avatars/${discordId}/${user.avatar}.webp?size=128`
       : "assets/discord.svg";

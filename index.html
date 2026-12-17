@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/cat.png">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="message.js" defer></script>
   <script src="wallpaper.js" defer></script>
 </head>
 <body>
@@ -166,6 +167,28 @@
             </div>
           </div>
         </template>
+        <form id="discord-message">
+          <div class="message-box">
+            <textarea rows="1" maxlength="1000" placeholder="Tin nhắn @lquan" aria-label="Tin nhắn cho lquan" aria-describedby="message-status" required></textarea>
+            <button type="button" id="emoji-toggle" aria-label="Chọn emoji" aria-controls="emoji-list" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M8 14q4 5 8 0M9 9v1m6-1v1"/>
+              </svg>
+            </button>
+            <button type="submit" aria-label="Gửi tin nhắn" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="send-icon">
+                <path d="M3 3l18 9-18 9 3-9zm3 9h15"/>
+              </svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="copy-icon">
+                <rect x="8" y="8" width="13" height="13" rx="2"/>
+                <path d="M15 5V3H3v12h2"/>
+              </svg>
+            </button>
+          </div>
+          <div id="emoji-list" role="group" aria-label="Emoji" hidden></div>
+          <p id="message-status" role="status"></p>
+        </form>
         <a href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener">Mở hồ sơ Discord</a>
       </div>
     </div>
