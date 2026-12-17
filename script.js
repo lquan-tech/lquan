@@ -135,25 +135,74 @@ function tick() {
 tick();
 
 const presence = document.querySelector("#presence");
+const discordId = presence.pathname.split("/").pop();
+const discordAvatar = document.querySelector("#discord-avatar");
+const discordGame = document.querySelector("#discord-game");
+const discordSong = document.querySelector("#discord-song");
 const statusLabels = { online: "Trực tuyến", idle: "Vắng mặt", dnd: "Không làm phiền", offline: "Ngoại tuyến" };
+discordAvatar.onerror = () => {
+  if (discordAvatar.src.startsWith("https://cdn.discordapp.com/")) discordAvatar.src = "assets/discord.svg";
+};
+
+function renderPresence(data) {
+  const status = data?.discord_status;
+  const label = statusLabels[status] || "Chưa lấy được trạng thái";
+  const user = data?.discord_user;
+  if (user) {
+    document.querySelector("#discord-name").textContent = user.global_name || user.username;
+    document.querySelector("#discord-handle").textContent = `@${user.username}`;
+    const avatar = user.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordId}/${user.avatar}.webp?size=128`
+      : "assets/discord.svg";
+    if (discordAvatar.getAttribute("src") !== avatar) discordAvatar.src = avatar;
+  }
+
+  const activities = data?.activities || [];
+  const custom = activities.find(activity => activity.type === 4);
+  const emoji = custom?.emoji;
+  const emojiText = emoji?.id ? `:${emoji.name}:` : emoji?.name;
+  document.querySelector("#discord-custom").textContent = [emojiText, custom?.state].filter(Boolean).join(" ");
+
+  const active = data && status !== "offline";
+  const devices = [];
+  if (active && data.active_on_discord_desktop) devices.push("Máy tính");
+  if (active && data.active_on_discord_mobile) devices.push("Di động");
+  if (active && data.active_on_discord_web) devices.push("Web");
+  document.querySelector("#discord-device").textContent = devices.join(" · ");
+
+  const game = active && activities.find(activity => activity.type === 0);
+  const song = active && data.listening_to_spotify && data.spotify;
+  discordGame.hidden = !game;
+  discordSong.hidden = !song;
+  if (game) discordGame.querySelector("span").textContent = `Đang chơi ${game.name}`;
+  if (song) discordSong.querySelector("span").textContent = `Spotify: ${song.song} — ${song.artist}`;
+
+  document.querySelector(".content").dataset.status = status || "unknown";
+  const statusText = document.querySelector("#discord-status");
+  if (statusText.textContent !== label) statusText.textContent = label;
+  presence.title = `Discord: ${label}` + (game ? ` · Đang chơi ${game.name}` : "");
+  presence.setAttribute("aria-label", presence.title);
+}
+
+let refreshing = false;
 async function refreshPresence() {
-  if (document.hidden) return;
-  let description = "Discord của lquan";
+  if (document.hidden || refreshing) return;
+  refreshing = true;
   try {
-    const response = await fetch("https://api.lanyard.rest/v1/users/809322893942849587", {
+    const response = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`, {
+      cache: "no-store",
       signal: AbortSignal.timeout(6000)
     });
     if (!response.ok) throw new Error();
-    const { data } = await response.json();
-    presence.dataset.status = data.discord_status;
-    const game = data.activities.find(activity => activity.type === 0);
-    description = `Discord: ${statusLabels[data.discord_status]}`;
-    if (game) description += ` · Đang chơi ${game.name}`;
+    const { success, data } = await response.json();
+    if (!success || !Object.hasOwn(statusLabels, data?.discord_status)) throw new Error();
+    renderPresence(data);
   } catch {
-    delete presence.dataset.status;
+    renderPresence(null);
+  } finally {
+    refreshing = false;
   }
-  presence.title = description;
-  presence.setAttribute("aria-label", description);
 }
 refreshPresence();
-setInterval(refreshPresence, 60000);
+document.addEventListener("visibilitychange", refreshPresence);
+setInterval(refreshPresence, 30000);
