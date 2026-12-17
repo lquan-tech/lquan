@@ -205,8 +205,7 @@ body:not(.expanded) #profile.moved { max-width: calc(100% - 24px); }
   width: calc(100% - 6px);
   margin-inline: 3px;
   aspect-ratio: 416/92;
-  background: url("assets/room.png") center / cover;
-  image-rendering: pixelated;
+  object-fit: cover;
   border-bottom: 3px solid var(--ink);
 }
 .content { padding: 0 35px 6px; }
@@ -224,7 +223,8 @@ body:not(.expanded) #profile.moved { max-width: calc(100% - 24px); }
   background: var(--ink);
   border-radius: 6px;
 }
-.portrait img { width: 128px; height: auto; }
+.portrait img { width: 128px; height: auto; aspect-ratio: 1; object-fit: cover; }
+.cover[src^="https:"], .portrait img[src^="https:"] { image-rendering: auto; }
 .presence-icon {
   --cutout: var(--surface);
   position: absolute;
@@ -829,7 +829,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .window { border-width: 3px; }
   .titlebar { height: 43px; font-size: 26px; padding-left: 10px; }
   .titlebar img { width: 25px; height: auto; }
-  .cover { height: clamp(115px, 30vw, 155px); background-position: 68% center; }
+  .cover { height: clamp(115px, 30vw, 155px); }
+  .cover[src="assets/room.png"] { object-position: 68% center; }
   .content { padding-inline: 15px; }
   .identity { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; padding-block: 7px 15px; }
   .portrait { margin: -22px 0 0 2px; padding: 2px; border-width: 3px; }

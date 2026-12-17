@@ -231,13 +231,56 @@ badges.onkeydown = event => {
 const presence = document.querySelector("#presence");
 const discordId = presence.pathname.split("/").pop();
 const discordAvatar = document.querySelector("#discord-avatar");
+const profileAvatar = document.querySelector(".portrait img");
+const profileCover = document.querySelector(".cover");
 const decoration = document.querySelector("#discord-decoration");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const discordRetry = document.querySelector("#discord-retry");
 const statusLabels = { online: "Trực tuyến", idle: "Vắng mặt", dnd: "Không làm phiền", offline: "Ngoại tuyến" };
-discordAvatar.onerror = () => {
-  if (discordAvatar.src.startsWith("https://cdn.discordapp.com/")) discordAvatar.src = "assets/discord.svg";
-};
+for (const image of [profileAvatar, discordAvatar, profileCover]) {
+  image.dataset.fallback = image.getAttribute("src");
+  image.onerror = () => {
+    if (image.getAttribute("src") !== image.dataset.fallback) image.src = image.dataset.fallback;
+  };
+}
+
+// The bot's Get User response includes the banner that Lanyard omits.
+let profileImages;
+let presenceAvatar;
+function updateProfileImages() {
+  function setImage(image, folder, hash, size) {
+    const format = hash?.startsWith("a_") && !reducedMotion.matches ? "gif" : "webp";
+    const url = hash
+      ? `https://cdn.discordapp.com/${folder}/${discordId}/${hash}.${format}?size=${size}`
+      : image.dataset.fallback;
+    if (image.getAttribute("src") !== url) image.src = url;
+  }
+  const avatar = profileImages ? profileImages.avatar : presenceAvatar;
+  setImage(profileAvatar, "avatars", avatar, 256);
+  setImage(discordAvatar, "avatars", avatar, 256);
+  setImage(profileCover, "banners", profileImages?.banner, 1024);
+}
+let nextProfileCheck = 0;
+async function refreshProfileImages() {
+  if (document.hidden || Date.now() < nextProfileCheck) return;
+  nextProfileCheck = Date.now() + 60000;
+  try {
+    const response = await fetch("/api/profile", { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.id !== discordId) return;
+    profileImages = data;
+    nextProfileCheck = Date.now() + 300000;
+    updateProfileImages();
+  } catch {
+    // Keep the last loaded images during temporary outages.
+  }
+}
+reducedMotion.addEventListener("change", updateProfileImages);
+document.addEventListener("visibilitychange", refreshProfileImages);
+setInterval(refreshProfileImages, 60000);
+refreshProfileImages();
+
 decoration.onerror = () => { decoration.hidden = true; };
 
 function updateDecoration() {
@@ -346,10 +389,10 @@ function renderPresence(data) {
     document.querySelector("#discord-name").textContent = user.global_name || user.username;
     document.querySelector("#discord-handle").textContent = `@${user.username}`;
     document.querySelector("#discord-message textarea").placeholder = `Tin nhắn @${user.username}`;
-    const avatar = user.avatar
-      ? `https://cdn.discordapp.com/avatars/${discordId}/${user.avatar}.webp?size=128`
-      : "assets/discord.svg";
-    if (discordAvatar.getAttribute("src") !== avatar) discordAvatar.src = avatar;
+    if (presenceAvatar !== user.avatar) {
+      presenceAvatar = user.avatar;
+      if (!profileImages) updateProfileImages();
+    }
     decoration.dataset.asset = user.avatar_decoration_data?.asset || "";
     updateDecoration();
   }
