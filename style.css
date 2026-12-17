@@ -120,7 +120,7 @@ main {
   height: 3px;
   background: currentColor;
 }
-#minimize::before { top: 10px; }
+#minimize::before, #discord-minimize::before { top: 10px; }
 #maximize::before {
   height: 8px;
   width: 10px;
@@ -133,7 +133,7 @@ main {
 .close-window::before, .close-window::after { width: 16px; transform: rotate(45deg); }
 .close-window::after { transform: rotate(-45deg); }
 .expanded main { padding: 0 0 var(--bar); align-items: stretch; }
-.expanded .window { width: 100%; border-radius: 0; }
+.expanded #profile { width: 100%; border-radius: 0; }
 .expanded .content { max-width: 1050px; margin: auto; }
 .expanded .cover { max-height: 34vh; }
 .desktop-apps {
@@ -155,7 +155,7 @@ main {
 }
 .desktop-apps img { margin: 0 auto 7px; filter: drop-shadow(0 3px #10102977); }
 .desktop-apps button:hover { background: #a493ff38; box-shadow: inset 0 0 0 1px #c3b2ff88; }
-.expanded main:has(.window:not([hidden])) .desktop-apps { display: none; }
+.expanded main:has(#profile:not([hidden])) .desktop-apps { display: none; }
 
 /* Profile */
 .cover {
@@ -166,10 +166,11 @@ main {
   image-rendering: pixelated;
   border-bottom: 3px solid var(--ink);
 }
-.content { padding: 0 35px 6px; --status-color: #b1b1cb; }
-.content[data-status="online"] { --status-color: #64efa4; }
-.content[data-status="idle"] { --status-color: #ffca6c; }
-.content[data-status="dnd"] { --status-color: #ff8598; }
+.content { padding: 0 35px 6px; }
+body { --status-color: #b1b1cb; }
+body[data-status="online"] { --status-color: #64efa4; }
+body[data-status="idle"] { --status-color: #ffca6c; }
+body[data-status="dnd"] { --status-color: #ff8598; }
 .identity {
   gap: 23px;
   padding: 10px 0 24px;
@@ -214,12 +215,11 @@ h1 img { margin-top: 6px; }
 /* Pages in the profile window */
 .tabs {
   display: grid;
-  grid-template-columns: 1.15fr 1.05fr .89fr .95fr .96fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 .tabs a {
-  gap: 7px;
-  white-space: nowrap;
+  gap: 10px;
   justify-content: center;
   height: 49px;
   border-radius: 5px;
@@ -227,7 +227,7 @@ h1 img { margin-top: 6px; }
   box-shadow: inset 0 0 0 2px #534f86, inset 0 -5px #242344, 0 2px #11112b;
   color: #f1edff;
   background: var(--panel);
-  font: clamp(21px, 2vw, 24px)/1 var(--pixel);
+  font: 24px/1 var(--pixel);
 }
 .tabs a img { width: 26px; }
 .tabs a:hover, .socials a:hover, .taskbar button:not(.start):hover { background: #3e3a72; }
@@ -320,22 +320,51 @@ h2 img { width: 28px; }
   font: 24px var(--pixel);
 }
 
-/* Discord presence */
-.discord-header, .discord-header a, #discord-status, #discord > p {
+/* Discord window */
+#discord {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 var(--bar);
+  margin: auto;
+  width: min(540px, 96vw);
+  height: fit-content;
+  max-height: calc(100dvh - var(--bar) - 14px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 8px #0b0b24aa, 0 20px 55px #090822aa, inset 0 0 0 3px #9187ce;
+}
+#discord .titlebar {
+  position: sticky;
+  top: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#discord .titlebar:active { cursor: grabbing; }
+#discord-title { font: 26px/1 var(--pixel); color: inherit; }
+.discord-body { padding: 22px; }
+.discord-body a, #discord-status, .discord-body > p {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.discord-header { justify-content: space-between; }
-.discord-header a { color: var(--lavender); font: 22px/1 var(--pixel); white-space: nowrap; }
-.discord-header a::after { content: "↗"; font: 19px sans-serif; }
-.discord-header a:hover { color: #ffbcda; }
+.discord-body a {
+  margin-top: 18px;
+  padding: 9px;
+  justify-content: center;
+  background: var(--panel);
+  border: 2px solid #534f86;
+  box-shadow: inset 0 -4px #242344;
+  border-radius: 4px;
+  color: var(--light);
+  font: 22px/1 var(--pixel);
+}
+.discord-body a::after { content: "↗"; font: 18px sans-serif; }
+.discord-body a:hover { background: #3e3a72; }
 .discord-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 15px;
-  margin-top: 13px;
   padding: 16px 18px;
   background: #242347;
   border: 2px solid #534f86;
@@ -349,11 +378,20 @@ h2 img { width: 28px; }
   border-radius: 5px;
   image-rendering: auto;
 }
-.discord-user, #discord > p { overflow-wrap: anywhere; }
+.discord-user, .discord-body > p { overflow-wrap: anywhere; }
 .discord-user strong { font: 29px/1.1 var(--pixel); color: #fff3e8; }
 #discord-handle { color: var(--lavender); margin-left: 5px; font-size: 14px; }
 #discord-custom { font-size: 15px; }
-.discord-presence { text-align: right; }
+.discord-presence {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 2px dashed #534f86;
+}
 #discord-status {
   justify-content: flex-end;
   font: 23px/1.1 var(--pixel);
@@ -368,12 +406,13 @@ h2 img { width: 28px; }
   box-shadow: 0 0 0 3px var(--ink);
 }
 #discord-device { color: var(--lavender); font: 19px/1.2 var(--pixel); }
-#discord > p { margin-top: 12px; font-size: 15px; }
-#discord > p img { width: 24px; }
+.discord-body > p { margin-top: 15px; font-size: 15px; }
+.discord-body > p img { width: 24px; }
 
 /* Desktop taskbar */
 .taskbar {
   position: fixed;
+  z-index: 2;
   inset: auto 0 0;
   height: var(--bar);
   padding: 0 18px;
@@ -384,7 +423,7 @@ h2 img { width: 28px; }
   font: 24px/1 var(--pixel);
 }
 .taskbar button { height: 38px; gap: 10px; justify-content: center; }
-.start, #task { padding: 0 16px; border-radius: 4px; font: 25px/1 var(--display); }
+.start, #task, #discord-task { padding: 0 16px; border-radius: 4px; font: 25px/1 var(--display); }
 .start {
   background: var(--lavender);
   color: var(--ink);
@@ -392,8 +431,11 @@ h2 img { width: 28px; }
 }
 .taskbar img { width: 26px; }
 .start img { width: 29px; }
-#task { background: #262448; min-width: 160px; justify-content: start; }
-#task[aria-pressed="true"] { box-shadow: inset 0 -3px var(--lavender); background: #38345f; }
+#task, #discord-task { background: #262448; min-width: 160px; justify-content: start; }
+#task[aria-pressed="true"], #discord-task[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--lavender);
+  background: #38345f;
+}
 .player { margin-left: auto; gap: 8px; }
 .player button { padding: 0 10px; }
 #music img { width: 20px; }
@@ -577,6 +619,11 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   background: var(--lavender);
   box-shadow: inset 2px 2px #eee1ff, inset -2px -3px #8672cd;
 }
+@media (max-width: 900px) {
+  #task, #discord-task { min-width: auto; }
+  #discord-task { padding-inline: 10px; }
+  #discord-task span { display: none; }
+}
 @media (max-width: 660px) {
   .player .open-gallery { display: none; }
   #gallery { font-size: 20px; }
@@ -611,13 +658,12 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .role { font-size: 21px; }
   h1 { font-size: 54px; }
   .tabs { gap: 6px; }
-  .tabs a { flex-direction: column; height: 63px; gap: 2px; font-size: 21px; }
+  .tabs a { font-size: 21px; gap: 6px; }
   .tabs a img { width: 22px; }
   .about { gap: 12px; }
   .kafka { width: 144px; }
   .interests li { padding-inline: 12px; }
   .taskbar { padding-inline: 10px; gap: 9px; }
-  #task { min-width: auto; }
   .player { gap: 0; }
   time { padding-left: 13px; }
   .project { gap: 10px; }
@@ -639,8 +685,8 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .location { grid-column: span 2; margin: 3px 0 0; display: flex; flex-direction: row-reverse; justify-content: space-between; }
   .hearts { margin: 0; gap: 4px; }
   .hearts img { width: 20px; }
-  .tabs { grid-template-columns: 1.25fr 1.05fr .9fr .95fr 1fr; gap: 4px; }
-  .tabs a { font-size: clamp(14px, 4.2vw, 21px); }
+  .tabs { gap: 4px; }
+  .tabs a { flex-direction: column; height: 63px; gap: 2px; font-size: clamp(15px, 4.5vw, 21px); white-space: nowrap; }
   .tabs a img { width: 24px; }
   section { padding: 19px 2px 15px; min-height: 0; }
   .about { display: block; }
@@ -660,21 +706,12 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
   .project::after { grid-area: 1 / 3; }
   .socials { grid-template-columns: repeat(2, 1fr); }
   .socials a { padding: 9px; font-size: 22px; }
-  .discord-header a { font-size: 19px; gap: 4px; }
-  .discord-card { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px; }
+  #discord-title { font-size: clamp(20px, 6.2vw, 25px); }
+  .discord-body { padding: 15px; }
+  .discord-card { gap: 10px; padding: 12px; }
   #discord-avatar { width: 56px; height: 56px; }
   #discord-handle { display: block; margin: 0; }
   #discord-custom { font-size: 14px; }
-  .discord-presence {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding-top: 9px;
-    border-top: 2px dashed #534f86;
-  }
   #discord-status { font-size: 20px; }
   .start, #task { padding: 0 9px; font-size: 21px; }
   .taskbar button { gap: 6px; height: 35px; }
@@ -686,13 +723,16 @@ body:has(#gallery[open].previewing) main { visibility: hidden; }
 @media (max-width: 389px) {
   main { padding-inline: 6px; }
   .content { padding-inline: 10px; }
-  .discord-header h2 { font-size: 22px; }
-  .discord-header h2 img { display: none; }
   #task img, #music img { display: none; }
   #music { width: 30px; }
   .taskbar { padding-inline: 6px; gap: 5px; }
   .start, #task { padding-inline: 6px; }
   time { padding-left: 6px; }
+}
+@media (max-width: 460px) {
+  .taskbar:has(#discord-task:not([hidden])) #task span { display: none; }
+  .taskbar:has(#discord-task:not([hidden])) #task img { display: block; }
+  #discord-task { padding-inline: 6px; }
 }
 @media (max-width: 979px) {
   .desktop-apps {

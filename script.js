@@ -1,9 +1,72 @@
-const profile = document.querySelector(".window");
+const profile = document.querySelector("#profile");
 const task = document.querySelector("#task");
 const shortcut = document.querySelector("#shortcut");
 const maximize = document.querySelector("#maximize");
 const startMenu = document.querySelector("#start-menu");
 const tabs = [...document.querySelectorAll(".tabs a")];
+const discord = document.querySelector("#discord");
+const discordShortcut = document.querySelector("#discord-shortcut");
+const discordTask = document.querySelector("#discord-task");
+const discordBar = discord.querySelector(".titlebar");
+const taskbar = document.querySelector(".taskbar");
+
+function setDiscordVisible(visible) {
+  discord.hidden = !visible;
+  discordShortcut.setAttribute("aria-expanded", visible);
+  discordTask.setAttribute("aria-pressed", visible);
+  if (visible) {
+    discordTask.hidden = false;
+    discord.focus({ preventScroll: true });
+  } else if (location.hash === "#discord") {
+    const current = tabs.find(tab => tab.getAttribute("aria-selected") === "true");
+    history.replaceState(null, "", current.hash);
+  }
+}
+
+function closeDiscord() {
+  setDiscordVisible(false);
+  discordTask.hidden = true;
+  discord.style.removeProperty("inset");
+  const target = document.body.classList.contains("expanded") && !profile.hidden ? task : discordShortcut;
+  target.focus({ preventScroll: true });
+}
+
+discordShortcut.onclick = () => selectPage("#discord");
+discordTask.onclick = () => discord.hidden ? selectPage("#discord") : setDiscordVisible(false);
+document.querySelector("#discord-minimize").onclick = () => {
+  setDiscordVisible(false);
+  discordTask.focus();
+};
+document.querySelector("#discord-close").onclick = closeDiscord;
+discord.onkeydown = event => {
+  if (event.key === "Escape") closeDiscord();
+};
+
+// Keep a dragged window above the taskbar, even when the activity list grows.
+function placeDiscord(left, top) {
+  const maxLeft = document.documentElement.clientWidth - discord.offsetWidth;
+  const maxTop = taskbar.getBoundingClientRect().top - discord.offsetHeight;
+  const x = Math.max(0, Math.min(left, maxLeft));
+  const y = Math.max(0, Math.min(top, maxTop));
+  discord.style.inset = `${y}px auto auto ${x}px`;
+}
+let dragOffset;
+discordBar.onpointerdown = event => {
+  if (event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
+  const rect = discord.getBoundingClientRect();
+  dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  discordBar.setPointerCapture(event.pointerId);
+};
+discordBar.onpointermove = event => {
+  if (!discordBar.hasPointerCapture(event.pointerId) || !dragOffset) return;
+  placeDiscord(event.clientX - dragOffset.x, event.clientY - dragOffset.y);
+};
+discordBar.onlostpointercapture = () => { dragOffset = null; };
+function fitDiscord() {
+  if (!discord.hidden && discord.style.inset) placeDiscord(discord.offsetLeft, discord.offsetTop);
+}
+new ResizeObserver(fitDiscord).observe(discord);
+window.addEventListener("resize", fitDiscord);
 
 function setVisible(visible) {
   profile.hidden = !visible;
@@ -20,6 +83,8 @@ function setExpanded(expanded) {
 }
 
 function showPage(hash, focus = false) {
+  if (hash === "#discord") return setDiscordVisible(true);
+  if (!discord.hidden) setDiscordVisible(false);
   const active = tabs.find(tab => tab.hash === hash) || tabs[0];
   for (const tab of tabs) {
     const selected = tab === active;
@@ -66,6 +131,7 @@ for (const link of document.querySelectorAll("nav a")) {
   });
 }
 window.addEventListener("hashchange", () => showPage(location.hash));
+if (location.hash === "#discord") showPage("");
 showPage(location.hash);
 
 document.querySelector("#minimize").onclick = () => setVisible(false);
@@ -78,8 +144,18 @@ document.querySelector("#close").onclick = () => {
   task.hidden = true;
   shortcut.focus();
 };
-task.onclick = () => setVisible(profile.hidden);
+function bringProfileForward() {
+  if (!discord.hidden) setDiscordVisible(false);
+}
+profile.addEventListener("pointerdown", bringProfileForward);
+profile.addEventListener("focusin", bringProfileForward);
+task.onclick = () => {
+  if (discord.hidden) return setVisible(profile.hidden);
+  bringProfileForward();
+  setVisible(true);
+};
 shortcut.onclick = () => {
+  bringProfileForward();
   setVisible(true);
   document.querySelector('.tabs [aria-selected="true"]').focus({ preventScroll: true });
   profile.scrollIntoView({ block: "nearest" });
@@ -177,7 +253,7 @@ function renderPresence(data) {
   if (game) discordGame.querySelector("span").textContent = `Đang chơi ${game.name}`;
   if (song) discordSong.querySelector("span").textContent = `Spotify: ${song.song} — ${song.artist}`;
 
-  document.querySelector(".content").dataset.status = status || "unknown";
+  document.body.dataset.status = status || "unknown";
   const statusText = document.querySelector("#discord-status");
   if (statusText.textContent !== label) statusText.textContent = label;
   presence.title = `Discord: ${label}` + (game ? ` · Đang chơi ${game.name}` : "");

@@ -25,6 +25,10 @@
         <img src="assets/screen.png" alt="" width="60" height="60">
         lquan.exe
       </button>
+      <button id="discord-shortcut" aria-label="Mở trạng thái Discord" aria-controls="discord" aria-expanded="false">
+        <img src="assets/discord.svg" alt="" width="60" height="60">
+        Discord
+      </button>
     </div>
 
     <article id="profile" class="window" aria-label="Hồ sơ của lquan">
@@ -65,7 +69,6 @@
           <a id="hobbies-tab" href="#so-thich"><img src="assets/game.png" alt="">Sở thích</a>
           <a id="projects-tab" href="#du-an"><img src="assets/folder.png" alt="">Dự án</a>
           <a id="social-tab" href="#ket-noi"><img src="assets/mail.png" alt="">Kết nối</a>
-          <a id="discord-tab" href="#discord"><img src="assets/discord.svg" alt="">Discord</a>
         </nav>
 
         <section id="gioi-thieu" aria-labelledby="about-tab">
@@ -118,29 +121,36 @@
             <a href="https://x.com/LongQuan1111" target="_blank" rel="noopener">X / Twitter</a>
           </div>
         </section>
-
-        <section id="discord" aria-labelledby="discord-tab">
-          <div class="discord-header">
-            <h2><img src="assets/discord.svg" alt="">Trạng thái Discord</h2>
-            <a href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener">Mở hồ sơ</a>
-          </div>
-          <div class="discord-card">
-            <img id="discord-avatar" src="assets/discord.svg" alt="" width="68" height="68" loading="lazy">
-            <div class="discord-user">
-              <strong id="discord-name">lquan</strong>
-              <span id="discord-handle"></span>
-              <p id="discord-custom"></p>
-            </div>
-            <div class="discord-presence">
-              <span id="discord-status" role="status">Đang tải…</span>
-              <span id="discord-device"></span>
-            </div>
-          </div>
-          <p id="discord-game" hidden><img src="assets/game.png" alt=""><span></span></p>
-          <p id="discord-song" hidden><img src="assets/note.png" alt=""><span></span></p>
-        </section>
       </div>
     </article>
+
+    <div id="discord" class="window" role="dialog" aria-labelledby="discord-title" tabindex="-1" hidden>
+      <header class="titlebar">
+        <img src="assets/discord.svg" alt="" width="30" height="30" draggable="false">
+        <h2 id="discord-title">Trạng thái Discord</h2>
+        <div class="controls">
+          <button id="discord-minimize" aria-label="Thu nhỏ Discord" title="Thu nhỏ"></button>
+          <button class="close-window" id="discord-close" aria-label="Đóng Discord" title="Đóng"></button>
+        </div>
+      </header>
+      <div class="discord-body">
+        <div class="discord-card">
+          <img id="discord-avatar" src="assets/discord.svg" alt="" width="80" height="80" loading="lazy">
+          <div class="discord-user">
+            <strong id="discord-name">lquan</strong>
+            <span id="discord-handle"></span>
+            <p id="discord-custom"></p>
+          </div>
+          <div class="discord-presence">
+            <span id="discord-status" role="status">Đang tải…</span>
+            <span id="discord-device"></span>
+          </div>
+        </div>
+        <p id="discord-game" hidden><img src="assets/game.png" alt=""><span></span></p>
+        <p id="discord-song" hidden><img src="assets/note.png" alt=""><span></span></p>
+        <a href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener">Mở hồ sơ Discord</a>
+      </div>
+    </div>
   </main>
 
   <div id="desktop-menu" popover>
@@ -195,7 +205,10 @@
       <a href="#discord"><img src="assets/discord.svg" alt="">Discord</a>
     </nav>
     <button id="task" aria-pressed="true" aria-label="Ẩn hoặc hiện lquan.exe">
-      <img src="assets/screen.png" alt="">lquan.exe
+      <img src="assets/screen.png" alt=""><span>lquan.exe</span>
+    </button>
+    <button id="discord-task" aria-pressed="false" aria-label="Ẩn hoặc hiện Discord" aria-controls="discord" hidden>
+      <img src="assets/discord.svg" alt=""><span>Discord</span>
     </button>
     <div class="player">
       <button class="open-gallery" aria-label="Đổi hình nền" title="Đổi hình nền" aria-haspopup="dialog">
