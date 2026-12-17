@@ -81,7 +81,7 @@
     if (!direct) {
       try {
         await navigator.clipboard.writeText(message);
-        status.textContent = "Đã sao chép. Mở hồ sơ Discord, dán tin nhắn rồi gửi nhé!";
+        status.textContent = "Đã sao chép. Dán tin nhắn vào Discord rồi gửi nhé!";
       } catch {
         input.select();
         status.textContent = "Hãy sao chép phần đã chọn rồi dán vào Discord.";
@@ -106,7 +106,7 @@
         input.value = "";
         status.textContent = "Đã gửi tin nhắn đến Discord của lquan!";
       } else {
-        status.textContent = "Không gửi được. Bạn có thể nhắn qua hồ sơ Discord bên dưới.";
+        status.textContent = "Không gửi được. Bạn thử lại sau nhé!";
       }
     } catch {
       status.textContent = "Mất kết nối. Chưa xác nhận được tin nhắn đã gửi.";
