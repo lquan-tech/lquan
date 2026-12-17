@@ -135,7 +135,10 @@
       </header>
       <div class="discord-body">
         <div class="discord-card">
-          <img id="discord-avatar" src="assets/discord.svg" alt="" width="80" height="80" loading="lazy">
+          <div class="discord-face">
+            <img id="discord-avatar" src="assets/discord.svg" alt="" width="80" height="80" loading="lazy">
+            <img id="discord-decoration" alt="" loading="lazy" hidden>
+          </div>
           <div class="discord-user">
             <strong id="discord-name">lquan</strong>
             <span id="discord-handle"></span>
@@ -147,8 +150,22 @@
             <button id="discord-retry" hidden>Thử lại</button>
           </div>
         </div>
-        <p id="discord-game" hidden><img src="assets/game.png" alt=""><span></span></p>
-        <p id="discord-song" hidden><img src="assets/note.png" alt=""><span></span></p>
+        <div id="discord-activities"></div>
+        <template id="discord-activity">
+          <div class="rpc">
+            <div class="rpc-art">
+              <img class="rpc-large" alt="">
+              <img class="rpc-small" alt="" hidden>
+            </div>
+            <div>
+              <div class="rpc-label"></div>
+              <strong class="rpc-name"></strong>
+              <p class="rpc-details"></p>
+              <p class="rpc-state"></p>
+              <span class="rpc-clock"></span>
+            </div>
+          </div>
+        </template>
         <a href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener">Mở hồ sơ Discord</a>
       </div>
     </div>

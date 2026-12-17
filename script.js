@@ -22,6 +22,7 @@ function setDiscordVisible(visible) {
     const current = tabs.find(tab => tab.getAttribute("aria-selected") === "true");
     history.replaceState(null, "", current.hash);
   }
+  renderActivities();
 }
 
 function closeDiscord() {
@@ -132,8 +133,6 @@ for (const link of document.querySelectorAll("nav a")) {
   });
 }
 window.addEventListener("hashchange", () => showPage(location.hash));
-if (location.hash === "#discord") showPage("");
-showPage(location.hash);
 
 document.querySelector("#minimize").onclick = () => setVisible(false);
 maximize.onclick = () => setExpanded(!document.body.classList.contains("expanded"));
@@ -214,13 +213,112 @@ tick();
 const presence = document.querySelector("#presence");
 const discordId = presence.pathname.split("/").pop();
 const discordAvatar = document.querySelector("#discord-avatar");
-const discordGame = document.querySelector("#discord-game");
-const discordSong = document.querySelector("#discord-song");
+const decoration = document.querySelector("#discord-decoration");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const discordRetry = document.querySelector("#discord-retry");
 const statusLabels = { online: "Trực tuyến", idle: "Vắng mặt", dnd: "Không làm phiền", offline: "Ngoại tuyến" };
 discordAvatar.onerror = () => {
   if (discordAvatar.src.startsWith("https://cdn.discordapp.com/")) discordAvatar.src = "assets/discord.svg";
 };
+decoration.onerror = () => { decoration.hidden = true; };
+
+function updateDecoration() {
+  const asset = decoration.dataset.asset;
+  decoration.hidden = !asset;
+  if (!asset) return decoration.removeAttribute("src");
+  const url = `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.png?size=128&passthrough=${!reducedMotion.matches}`;
+  if (decoration.src !== url) decoration.src = url;
+}
+reducedMotion.addEventListener("change", updateDecoration);
+
+// Discord Rich Presence
+const activityList = document.querySelector("#discord-activities");
+const activityTemplate = document.querySelector("#discord-activity");
+const activityLabels = ["Đang chơi", "Đang phát trực tiếp", "Đang nghe", "Đang xem", null, "Đang thi đấu"];
+const appIcons = new Map();
+let currentActivities = [];
+let activityTimer;
+
+function activityImage(id, key) {
+  if (typeof key !== "string") return "";
+  if (key.startsWith("mp:")) return `https://media.discordapp.net/${key.slice(3)}`;
+  if (key.startsWith("spotify:")) return `https://i.scdn.co/image/${key.slice(8)}`;
+  if (key.startsWith("https://i.scdn.co/image/")) return key;
+  if (id && /^\d+$/.test(key)) return `https://cdn.discordapp.com/app-assets/${id}/${key}.png?size=128`;
+  return "";
+}
+
+// Detected games often have an application ID but no Rich Presence artwork.
+async function appIcon(id) {
+  if (!/^\d+$/.test(id)) return "";
+  if (appIcons.has(id)) return appIcons.get(id);
+  try {
+    const response = await fetch(`https://discord.com/api/v10/applications/${id}/rpc`, {
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return "";
+    const { icon } = await response.json();
+    const url = icon ? `https://cdn.discordapp.com/app-icons/${id}/${icon}.png?size=128` : "";
+    appIcons.set(id, url);
+    return url;
+  } catch {
+    return "";
+  }
+}
+
+function createActivity(activity) {
+  const card = activityTemplate.content.firstElementChild.cloneNode(true);
+  const { application_id: id, assets, type, timestamps } = activity;
+  card.querySelector(".rpc-label").textContent = activityLabels[type];
+  card.querySelector(".rpc-name").textContent = activity.name;
+  card.querySelector(".rpc-details").textContent = activity.details || "";
+  card.querySelector(".rpc-state").textContent = activity.state || "";
+
+  const large = card.querySelector(".rpc-large");
+  const small = card.querySelector(".rpc-small");
+  const fallback = type === 2 ? "assets/note.png" : "assets/game.png";
+  const cover = activityImage(id, assets?.large_image);
+  large.onerror = () => {
+    large.onerror = null;
+    large.src = fallback;
+  };
+  large.src = cover || fallback;
+  if (!cover && id) appIcon(id).then(url => { if (url) large.src = url; });
+  if (assets?.large_text) large.title = assets.large_text;
+  const badge = activityImage(id, assets?.small_image);
+  if (badge) {
+    small.onerror = () => { small.hidden = true; };
+    small.src = badge;
+    small.hidden = false;
+    if (assets.small_text) small.title = assets.small_text;
+  }
+  const clock = card.querySelector(".rpc-clock");
+  if (Number.isFinite(timestamps?.end) && timestamps.end > 0) clock.dataset.end = timestamps.end;
+  else if (Number.isFinite(timestamps?.start) && timestamps.start > 0) clock.dataset.start = timestamps.start;
+  else clock.remove();
+  return card;
+}
+
+function renderActivities() {
+  clearInterval(activityTimer);
+  if (discord.hidden) return;
+  activityList.replaceChildren(...currentActivities.map(createActivity));
+  const clocks = activityList.querySelectorAll(".rpc-clock");
+  if (!clocks.length) return;
+  function tickActivities() {
+    const now = Date.now();
+    for (const clock of clocks) {
+      const { start, end } = clock.dataset;
+      const ms = end ? end - now : now - start;
+      const seconds = Math.max(0, Math.floor(ms / 1000));
+      const duration = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+        .map(part => String(part).padStart(2, "0")).join(":");
+      clock.textContent = (end ? "Còn " : "Đã qua ") + duration;
+    }
+  }
+  tickActivities();
+  activityTimer = setInterval(tickActivities, 1000);
+}
 
 function renderPresence(data) {
   const status = data?.discord_status;
@@ -233,6 +331,8 @@ function renderPresence(data) {
       ? `https://cdn.discordapp.com/avatars/${discordId}/${user.avatar}.webp?size=128`
       : "assets/discord.svg";
     if (discordAvatar.getAttribute("src") !== avatar) discordAvatar.src = avatar;
+    decoration.dataset.asset = user.avatar_decoration_data?.asset || "";
+    updateDecoration();
   }
 
   const activities = data?.activities || [];
@@ -250,10 +350,16 @@ function renderPresence(data) {
 
   const game = active && activities.find(activity => activity.type === 0);
   const song = active && data.listening_to_spotify && data.spotify;
-  discordGame.hidden = !game;
-  discordSong.hidden = !song;
-  if (game) discordGame.querySelector("span").textContent = `Đang chơi ${game.name}`;
-  if (song) discordSong.querySelector("span").textContent = `Spotify: ${song.song} — ${song.artist}`;
+  currentActivities = active ? activities.filter(activity =>
+    activityLabels[activity.type] && !(song && activity.type === 2 && activity.name === "Spotify")
+  ) : [];
+  if (song) {
+    currentActivities.push({
+      type: 2, name: "Spotify", details: song.song, state: song.artist, timestamps: song.timestamps,
+      assets: { large_image: song.album_art_url }
+    });
+  }
+  renderActivities();
 
   document.body.dataset.status = status || "unknown";
   const statusText = document.querySelector("#discord-status");
@@ -299,6 +405,8 @@ async function refreshPresence() {
   }
 }
 discordRetry.onclick = refreshPresence;
+if (location.hash === "#discord") showPage("");
+showPage(location.hash);
 refreshPresence();
 document.addEventListener("visibilitychange", refreshPresence);
 window.addEventListener("online", refreshPresence);
