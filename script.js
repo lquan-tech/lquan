@@ -343,12 +343,6 @@ function renderPresence(data) {
   document.querySelector("#discord-custom").textContent = [emojiText, custom?.state].filter(Boolean).join(" ");
 
   const active = data && status !== "offline";
-  const devices = [];
-  if (active && data.active_on_discord_desktop) devices.push("Máy tính");
-  if (active && data.active_on_discord_mobile) devices.push("Di động");
-  if (active && data.active_on_discord_web) devices.push("Web");
-  document.querySelector("#discord-device").textContent = devices.join(" · ");
-
   const game = active && activities.find(activity => activity.type === 0);
   const song = active && data.listening_to_spotify && data.spotify;
   currentActivities = active ? activities.filter(activity =>
@@ -363,8 +357,8 @@ function renderPresence(data) {
   renderActivities();
 
   document.body.dataset.status = status || "unknown";
-  const statusText = document.querySelector("#discord-status");
-  if (statusText.textContent !== label) statusText.textContent = label;
+  document.querySelector("#discord-status").setAttribute("aria-label", `Discord: ${label}`);
+  document.querySelector("#discord-error").hidden = Boolean(data);
   presence.title = `Discord: ${label}` + (game ? ` · Đang chơi ${game.name}` : "");
   presence.setAttribute("aria-label", presence.title);
 }
@@ -399,7 +393,6 @@ async function refreshPresence() {
       }
     }
     renderPresence(data);
-    discordRetry.hidden = Boolean(data);
   } finally {
     discordRetry.disabled = false;
     discordRetry.textContent = "Thử lại";

@@ -48,7 +48,7 @@
         <div class="identity">
           <div class="portrait">
             <img src="assets/lquan.png" width="128" height="128" alt="Avatar anime của lquan">
-            <a id="presence" href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener"
+            <a id="presence" class="presence-icon" href="https://discord.com/users/809322893942849587" target="_blank" rel="noopener"
                aria-label="Discord của lquan" title="Discord của lquan"></a>
           </div>
           <div>
@@ -139,16 +139,16 @@
           <div class="discord-face">
             <img id="discord-avatar" src="assets/discord.svg" alt="" width="80" height="80" loading="lazy">
             <img id="discord-decoration" alt="" loading="lazy" hidden>
+            <span id="discord-status" class="presence-icon" role="img" aria-label="Đang tải trạng thái Discord"></span>
           </div>
           <div class="discord-user">
             <strong id="discord-name">lquan</strong>
             <span id="discord-handle"></span>
             <p id="discord-custom"></p>
           </div>
-          <div class="discord-presence">
-            <span id="discord-status" role="status">Đang tải…</span>
-            <span id="discord-device"></span>
-            <button id="discord-retry" hidden>Thử lại</button>
+          <div id="discord-error" hidden>
+            <span role="status">Chưa lấy được trạng thái</span>
+            <button id="discord-retry">Thử lại</button>
           </div>
         </div>
         <div id="discord-activities"></div>
