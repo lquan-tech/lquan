@@ -17,7 +17,7 @@ function setDiscordVisible(visible) {
   if (visible) {
     discordTask.hidden = false;
     discord.focus({ preventScroll: true });
-    if (document.body.dataset.status === "unknown") refreshPresence();
+    if (document.body.dataset.status) refreshPresence();
   } else if (location.hash === "#discord") {
     const current = tabs.find(tab => tab.getAttribute("aria-selected") === "true");
     history.replaceState(null, "", current.hash);
@@ -370,6 +370,8 @@ function validPresence(data) {
 // Lanyard pushes the initial state and subsequent changes over one subscription.
 let stopPresence;
 let liveRevision = 0;
+let lastPresenceAt = 0;
+let receivingPresence = false;
 function connectPresence() {
   if (document.hidden || stopPresence) return;
   let socket;
@@ -386,6 +388,7 @@ function connectPresence() {
     clearInterval(heartbeat);
     socket.onmessage = socket.onclose = null;
     socket.close();
+    receivingPresence = false;
     stopPresence = null;
   }
   function fallback() {
@@ -412,6 +415,8 @@ function connectPresence() {
       if (!validPresence(d)) return fallback();
       clearTimeout(timeout);
       liveRevision++;
+      receivingPresence = true;
+      lastPresenceAt = Date.now();
       renderPresence(d);
     }
   };
@@ -447,8 +452,11 @@ async function refreshPresence() {
         console.warn("Không tải được trạng thái Discord:", url, error.message);
       }
     }
-    // A slow HTTP response must never overwrite a newer gateway update.
-    if (revision === liveRevision && !document.hidden) renderPresence(data);
+    // Don't replace a newer push, or clear a live card on a failed cross-check.
+    if (revision !== liveRevision || document.hidden) return;
+    if (data) lastPresenceAt = Date.now();
+    if (receivingPresence && (!data || data.discord_status === document.body.dataset.status)) return;
+    renderPresence(data);
   } finally {
     discordRetry.disabled = false;
     discordRetry.textContent = "Thử lại";
@@ -464,5 +472,14 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => stopPresence?.());
 window.addEventListener("pageshow", connectPresence);
+window.addEventListener("offline", () => stopPresence?.());
 window.addEventListener("online", connectPresence);
+window.addEventListener("focus", () => {
+  if (receivingPresence && Date.now() - lastPresenceAt > 2000) refreshPresence();
+});
 setInterval(connectPresence, 30000);
+// Lanyard heartbeats have no acknowledgement. An open socket can miss a change.
+setInterval(() => {
+  const maxAge = discord.hidden ? 30000 : 10000;
+  if (receivingPresence && Date.now() - lastPresenceAt >= maxAge) refreshPresence();
+}, 5000);
